@@ -48,6 +48,7 @@ const PageLista = () => {
         { nome: "Dia do Atendimento", chave: "agendamento.data", tipo: "texto", selectOptions: null, sort: false, pesquisar: true }, //nome(string),chave(string),tipo(text,select),selectOpcoes([{chave:string, valor:string}]),pesquisar(booleano)
         { nome: "Horário", chave: "agendamento.vaga.horaInicio", tipo: "array", selectOptions: null, sort: false, pesquisar: false },
         { nome: "Data do Cancelamento", chave: "dataCancelamento", tipo: "array", selectOptions: null, sort: false, pesquisar: false },
+        { nome: "Motivo", chave: "motivo", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
       ],
       acoes_dropdown: [ //botão de acoes de cada registro
         { nome: 'Deletar', chave: 'deletar' },
@@ -94,7 +95,13 @@ const PageLista = () => {
         toast(response.data.error.message, { position: "bottom-left" });
       } else {
         if (response && response.data) {
-          setDados(response.data);
+          setDados({
+            ...response.data,
+            content: (response.data.content ?? []).map((item: any) => ({
+              ...item,
+              motivo: item.motivo || "Não informado",
+            })),
+          });
         }
       }
     } catch (error) {

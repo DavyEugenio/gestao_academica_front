@@ -137,6 +137,11 @@ const ConsultaAgendamentos = ({ tipo }: { tipo: TipoPessoa }) => {
       title: `Você deseja cancelar o atendimento ${item.tipoAtendimento}, agendado para o dia ${aplicarMascara(item.data, 'dataIsoBr')}, às ${item.vaga?.horaInicio}?`,
       text: 'Essa ação não poderá ser desfeita',
       icon: 'warning',
+      input: 'textarea',
+      inputLabel: 'Motivo do cancelamento',
+      inputPlaceholder: 'Informe o motivo...',
+      inputAttributes: { maxlength: '255' },
+      inputValidator: (value: string) => (!value?.trim() ? 'Informe o motivo do cancelamento' : undefined),
       showCancelButton: true,
       confirmButtonColor: '#1A759F',
       cancelButtonColor: '#9F2A1A',
@@ -146,7 +151,12 @@ const ConsultaAgendamentos = ({ tipo }: { tipo: TipoPessoa }) => {
     });
     if (!confirmacao.isConfirmed) return;
 
-    const response = await generica({ metodo: 'post', uri: `/agendamento/${item.id}/cancelar`, params: {}, data: {} });
+    const response = await generica({
+      metodo: 'post',
+      uri: `/agendamento/${item.id}/cancelar`,
+      params: {},
+      data: { motivo: confirmacao.value.trim() },
+    });
     if (response && response.status >= 200 && response.status < 300) {
       if (selecionado) pesquisarAgendamentos(selecionado);
       Swal.fire({ title: 'Agendamento cancelado com sucesso!', icon: 'success' });
