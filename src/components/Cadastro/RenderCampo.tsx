@@ -20,6 +20,21 @@ import FileInput from './Inputs/File';
 import MoneyBRL from './Inputs/MoneyBRL';
 import { Edit, PersonOutlineOutlined } from '@mui/icons-material';
 
+// URL estável por arquivo: criar o blob a cada renderização recarregava o iframe do PDF e vazava memória
+const urlsDocumentos = new WeakMap<File, string>();
+const nomesPorUrl = new Map<string, string>();
+const urlDoDocumento = (doc: any): string => {
+  if (typeof doc === 'string') return doc;
+  let url = urlsDocumentos.get(doc);
+  if (!url) {
+    url = URL.createObjectURL(doc);
+    urlsDocumentos.set(doc, url);
+    nomesPorUrl.set(url, doc.name);
+  }
+  return url;
+};
+const nomeDoDocumento = (url: string): string => nomesPorUrl.get(url) ?? url.split('/').pop() ?? 'documento';
+
 interface RenderCampoProps {
   campo: Campo;
   dados: any;
@@ -166,9 +181,10 @@ const RenderCampo: React.FC<RenderCampoProps> = ({ campo: e, dados, setDados, ph
           {Array.isArray(valor(e.chave)) && valor(e.chave).length > 0 ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4 mt-2">
               {valor(e.chave).map((doc: any, index: number) => {
-                const docUrl = typeof doc === 'string' ? doc : URL.createObjectURL(doc);
-                const isPdf = doc instanceof File ? doc.type === 'application/pdf' : docUrl.toLowerCase().endsWith('.pdf');
-                const isImage = doc instanceof File ? doc.type.startsWith('image/') : /\.(png|jpe?g)$/i.test(docUrl);
+                const docUrl = urlDoDocumento(doc);
+                const nomeDoc = typeof doc === 'string' ? doc : doc.name ?? '';
+                const isPdf = (doc instanceof File && doc.type === 'application/pdf') || /\.pdf$/i.test(nomeDoc);
+                const isImage = (doc instanceof File && doc.type.startsWith('image/')) || /\.(png|jpe?g)$/i.test(nomeDoc);
                 const docType = isPdf ? 'pdf' : isImage ? 'image' : 'other';
                 return (
                   <div key={index} className="relative border border-gray-300 rounded cursor-pointer hover:shadow-lg transition-all p-1" onClick={() => handleExpand(docUrl, docType)}>
@@ -199,7 +215,7 @@ const RenderCampo: React.FC<RenderCampoProps> = ({ campo: e, dados, setDados, ph
                 <div className="flex items-center justify-between p-4 border-b">
                   <button onClick={closeModal} className="text-danger-500 font-bold">Fechar</button>
                   <div className="flex space-x-2">
-                    <a href={expandedDocUrl} download className="px-2 py-1 bg-extra-150 text-white text-sm rounded hover:bg-extra-50">Baixar</a>
+                    <a href={expandedDocUrl} download={nomeDoDocumento(expandedDocUrl)} className="px-2 py-1 bg-extra-150 text-white text-sm rounded hover:bg-extra-50">Baixar</a>
                     <a href={expandedDocUrl} target="_blank" rel="noopener noreferrer" className="px-2 py-1 bg-extra-150 text-white text-sm rounded hover:bg-extra-50">Visualizar</a>
                   </div>
                 </div>
@@ -209,7 +225,7 @@ const RenderCampo: React.FC<RenderCampoProps> = ({ campo: e, dados, setDados, ph
                   ) : expandedDocType === 'image' ? (
                     <img src={expandedDocUrl} alt="Documento expandido" className="max-w-full max-h-full" />
                   ) : (
-                    <p className="text-sm text-gray-700 p-4">{expandedDocUrl.split('/').pop()}</p>
+                    <p className="text-sm text-gray-700 p-4">{nomeDoDocumento(expandedDocUrl)}</p>
                   )}
                 </div>
               </div>

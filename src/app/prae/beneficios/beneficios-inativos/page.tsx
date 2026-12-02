@@ -7,37 +7,53 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import aplicarMascara from '@/utils/mascaras';
 import { toast } from 'react-toastify';
-import Swal from 'sweetalert2';
+
+// Rótulos do enum MotivoEncerramento (mesmos textos do formulário do benefício)
+const motivosEncerramento: Record<string, string> = {
+  CONCLUSAO_BENEFICIO: "Conclusão do benefício",
+  CONCLUSAO_CURSO: "Conclusão do curso",
+  MIGRACAO_OUTRO_BENEFICIO: "Migração para outro benefício",
+  TRANCAMENTO_MATRICULA: "Trancamento de matrícula",
+  DESISTENCIA_CURSO: "Desistência do curso",
+  REPROVACAO_POR_FALTA: "Reprovação por falta",
+  RENDIMENTO_INSUFICIENTE: "Rendimento insuficiente",
+  OMISSAO_DADOS: "Omissão de dados",
+  OUTRO: "Outro",
+};
 
 const estrutura: any = {
 
-  uri: "", 
+  uri: "beneficio/inativos", //caminho base
 
-  cabecalho: { 
+  cabecalho: { //cabecalho da pagina
     titulo: "Benefícios Inativos",
     migalha: [
       { nome: 'Home', link: '/home' },
       { nome: 'Prae', link: '/prae' },
-      { nome: 'Benefícios', link: '/prae/beneficios' },
+      { nome: 'Benefícios Inativos', link: '/prae/beneficios/beneficios-inativos' },
     ]
   },
 
   tabela: {
     configuracoes: {
-      pesquisar: true,
-      cabecalho: true,
-      rodape: true,
+      pesquisar: true,//campo pesquisar nas colunas (booleano)
+      cabecalho: true,//cabecalho da tabela (booleano)
+      rodape: true,//rodape da tabela (booleano)
     },
-    botoes: [ 
+    botoes: [],
+    colunas: [ //colunas da tabela
+      { nome: "Beneficiário", chave:"estudantes.nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
+      { nome: "CPF", chave:"estudantes.cpf", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
+      { nome: "Tipo", chave: "tipoBeneficio.tipo", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+      { nome: "Valor", chave: "tipoBeneficio.valorBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+      { nome: "Natureza", chave: "tipoBeneficio.naturezaBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+      { nome: "Início do Benefício", chave: "inicioBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+      { nome: "Final do Benefício", chave: "fimBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+      { nome: "Motivo do Encerramento", chave: "motivoEncerramentoDescricao", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+      { nome: "ações", chave: "acoes", tipo: "button", selectOptions: null, sort: false, pesquisar: false },
     ],
-    colunas: [ 
-      { nome: "Tipo", chave: "tipoBeneficio.tipo", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
-      { nome: "Valor", chave: "tipoBeneficio.valorBeneficio", tipo: "valor", selectOptions: null, sort: false, pesquisar: true },
-      { nome: "Natureza", chave: "tipoBeneficio.naturezaBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
-      { nome: "Início do Benefício", chave: "inicioBeneficio", tipo: "data", selectOptions: null, sort: false, pesquisar: true },
-      { nome: "Final do Benefício", chave: "fimBeneficio", tipo: "data", selectOptions: null, sort: false, pesquisar: true },
-    ],
-    acoes_dropdown: [ 
+    acoes_dropdown: [ //botão de acoes de cada registro
+      { nome: 'Visualizar', chave: 'visualizar' }
     ]
   }
 
@@ -52,27 +68,32 @@ const PageLista = () => {
       case 'pesquisar':
         pesquisarRegistro(valor);
         break;
-      case 'adicionar':
-        adicionarRegistro();
-        break;
-      case 'editar':
-        editarRegistro(valor);
-        break;
-      case 'deletar':
-        deletarRegistro(valor);
+      case 'visualizar':
+        visualizarRegistro(valor);
         break;
       default:
         break;
     }
   }
+
+  // GET /beneficio/inativos filtra o estudante pelos parâmetros "nome" e "cpf"
+  const montarParametros = (params: any) => {
+    if (params == null) return { size: 10, page: 0 };
+    const { ["estudantes.nome"]: nome, ["estudantes.cpf"]: cpf, ...demais } = params;
+    return {
+      ...demais,
+      ...(nome ? { nome } : {}),
+      ...(cpf ? { cpf } : {}),
+    };
+  };
+
   // Função para carregar os dados
   const pesquisarRegistro = async (params = null) => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/beneficio/inativos', //+ '/page',
-        //+ '/page',
-        params: params != null ? params : { size: 10, page: 0 },
+        uri: '/' + estrutura.uri,
+        params: montarParametros(params),
         data: {}
       }
       const response = await generica(body);
@@ -83,13 +104,16 @@ const PageLista = () => {
         toast(response.data.error.message, { position: "bottom-left" });
       } else {
         if (response && response.data) {
-          let dadosTratados = response.data.content.map((item: any) => {
+          let dadosTratados = (response.data.content ?? []).map((item: any) => {
             return {
               ...item,
               tipoBeneficio: {
                 ...item.tipoBeneficio,
-                valorBeneficio: aplicarMascara(item.tipoBeneficio.valorBeneficio, 'valor')
-              }
+                valorBeneficio: aplicarMascara(item.tipoBeneficio?.valorBeneficio, 'valor')
+              },
+              inicioBeneficio: aplicarMascara(item.inicioBeneficio, 'dataIsoBr'),
+              fimBeneficio: aplicarMascara(item.fimBeneficio, 'dataIsoBr'),
+              motivoEncerramentoDescricao: motivosEncerramento[item.motivoEncerramento] ?? "Não informado",
             };
           });
           response.data.content = dadosTratados;
@@ -100,65 +124,9 @@ const PageLista = () => {
       console.error('Erro ao carregar registros:', error);
     }
   };
-  // Função que redireciona para a tela adicionar
-  const adicionarRegistro = () => {
-    router.push('/prae/beneficios/beneficios/criar');
-  };
-  // Função que redireciona para a tela editar
-  const editarRegistro = (item: any) => {
-    router.push('/prae/beneficios/beneficios/' + item.id);
-  };
-  // Função que deleta um registro
-  const deletarRegistro = async (item: any) => {
-    const confirmacao = await Swal.fire({
-      title: `Você deseja deletar o curso ${item.nome}?`,
-      text: "Essa ação não poderá ser desfeita",
-      icon: "warning",
-      showCancelButton: true,
-
-      // Ajuste as cores conforme seu tema
-      confirmButtonColor: "#1A759F",
-      cancelButtonColor: "#9F2A1A",
-
-      confirmButtonText: "Sim, quero deletar!",
-      cancelButtonText: "Cancelar",
-
-      // Classes personalizadas
-      customClass: {
-        popup: "my-swal-popup",
-        title: "my-swal-title",
-        htmlContainer: "my-swal-html",
-      },
-    });
-
-
-    if (confirmacao.isConfirmed) {
-      try {
-        const body = {
-          metodo: 'delete',
-          uri: '/' + estrutura.uri + '/' + item.id,
-          params: {},
-          data: {}
-        };
-
-        const response = await generica(body);
-
-        if (response && response.data && response.data.errors) {
-          toast.error("Erro. Tente novamente!", { position: "top-left" });
-        } else if (response && response.data && response.data.error) {
-          toast.error(response.data.error.message, { position: "top-left" });
-        } else {
-          pesquisarRegistro();
-          Swal.fire({
-            title: "Auxílio registrado com sucesso!",
-            icon: "success"
-          });
-        }
-      } catch (error) {
-        console.error('Erro ao deletar registro:', error);
-        toast.error("Erro ao deletar registro. Tente novamente!", { position: "top-left" });
-      }
-    }
+  // Função que redireciona para a tela do benefício
+  const visualizarRegistro = (item: any) => {
+    router.push('/prae/beneficios/beneficios/' + item.id + '?inativo=true');
   };
 
   useEffect(() => {
@@ -167,7 +135,7 @@ const PageLista = () => {
 
   return (
     <main className="flex flex-wrap justify-center mx-auto">
-      {/* 
+      {/*
       Em telas muito pequenas: w-full, p-4
       A partir de sm (>=640px): p-6
       A partir de md (>=768px): p-8
