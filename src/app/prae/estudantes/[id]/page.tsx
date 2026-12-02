@@ -328,7 +328,7 @@ const cadastro = () => {
           obrigatorio: true,
         },
       ],
-      acoes: auth.isGestor()
+      acoes: auth.isGestor() || auth.isAdmin()
         ? [
             { nome: "Cancelar", chave: "voltar", tipo: "botao" },
             {
@@ -760,7 +760,7 @@ const cadastro = () => {
         </div>
 
         {/* Seção de Dados Bancários */}
-        {auth.isGestor() && (
+        {(auth.isGestor() || auth.isAdmin()) && (
           <div className="mt-10">
             <h2 className="text-3xl">Dados Bancários</h2>
             <Cadastro
