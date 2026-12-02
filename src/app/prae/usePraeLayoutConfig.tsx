@@ -176,13 +176,31 @@ export function usePraeLayoutConfig(): InternalLayoutConfig {
               label: "Calendário de Agendamentos",
               route: "/prae/agendamentos/calendario",
               icon: <CalendarMonth fontSize="small" className="text-white" />, // Ícone de calendário
-              roles: isPraeAccess ? ["gestor", "aluno"] : ["aluno"],
+              roles: ["aluno"],
             },
             {
               label: "Meus Agendamentos",
               route: "/prae/agendamentos/calendario/meus-agendamentos",
               icon: <EventAvailable fontSize="small" className="text-white" />, // Ícone para eventos confirmados
               roles: isPraeAccess ? ["Tecnico", "Professor", "aluno"] : ["aluno"],
+            },
+            {
+              label: "Agendamentos por Estudante",
+              route: "/prae/agendamentos/calendario/agendamentos-por-aluno",
+              icon: <School fontSize="small" className="text-white" />,
+              roles: isPraeAccess ? ["gestor"] : [""],
+            },
+            {
+              label: "Agendamentos por Profissional",
+              route: "/prae/agendamentos/calendario/agendamentos-por-profissional",
+              icon: <Work fontSize="small" className="text-white" />,
+              roles: isPraeAccess ? ["gestor"] : [""],
+            },
+            {
+              label: "Cronogramas dos Profissionais",
+              route: "/prae/agendamentos/cronograma",
+              icon: <Schedule fontSize="small" className="text-white" />,
+              roles: isPraeAccess ? ["gestor"] : [""],
             },/*
             {
               label: "Todos Agendamentos",

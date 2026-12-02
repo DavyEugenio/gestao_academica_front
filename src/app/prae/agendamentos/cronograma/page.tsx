@@ -1,5 +1,6 @@
 "use client";
 import withAuthorization from "@/components/AuthProvider/withAuthorization";
+import { useAuthService } from "@/app/authentication/auth.hook";
 import Cabecalho from "@/components/Layout/Interno/Cabecalho";
 import Tabela from "@/app/prae/agendamentos/cronograma/tabela/tabela";
 import { generica } from "@/utils/api";
@@ -7,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
+import { PessoaSelecionada, TabelaSelecaoPessoa } from "@/components/SelecaoPessoa/SelecaoPessoa";
 
 const estrutura: any = {
   uri: "cronograma",
@@ -76,11 +78,28 @@ const estrutura: any = {
 
 const PageLista = () => {
   const router = useRouter();
+  const auth = useAuthService();
+
+  const isProfissional = auth.isProfissional();
+  const estruturaPagina: any = {
+    ...estrutura,
+    cabecalho: isProfissional
+      ? estrutura.cabecalho
+      : { ...estrutura.cabecalho, titulo: "Cronogramas dos Profissionais" },
+    tabela: {
+      ...estrutura.tabela,
+      botoes: estrutura.tabela.botoes.map((botao: any) => ({ ...botao, oculto: !isProfissional })),
+      acoes_dropdown: isProfissional
+        ? estrutura.tabela.acoes_dropdown
+        : estrutura.tabela.acoes_dropdown.filter((acao: any) => acao.chave !== "editar"),
+    },
+  };
   const [dados, setDados] = useState<any>({
     content: [],
     totalPages: 0,
     number: 0,
   });
+  const [profissionalSelecionado, setProfissionalSelecionado] = useState<any>(null);
 
   const chamarFuncao = (nomeFuncao = "", valor: any = null) => {
     switch (nomeFuncao) {
@@ -88,10 +107,10 @@ const PageLista = () => {
         pesquisarRegistro(valor);
         break;
       case "adicionar":
-        adicionarRegistro();
+        if (isProfissional) adicionarRegistro();
         break;
       case "editar":
-        editarRegistro(valor);
+        if (isProfissional) editarRegistro(valor);
         break;
       case "deletar":
         deletarRegistro(valor);
@@ -101,12 +120,16 @@ const PageLista = () => {
     }
   };
 
-  const pesquisarRegistro = async (params = null) => {
+  const pesquisarRegistro = async (params: any = null, profissional: any = profissionalSelecionado) => {
+    if (!isProfissional && !profissional) return;
     try {
       let body = {
         metodo: "get",
         uri: "/" + estrutura.uri,
-        params: params != null ? params : { size: 10, page: 0 },
+        params: {
+          ...(params != null ? params : { size: 10, page: 0 }),
+          ...(!isProfissional ? { "profissional.id": profissional.id } : {}),
+        },
         data: {},
       };
 
@@ -117,7 +140,6 @@ const PageLista = () => {
       } else if (response?.data?.error) {
         toast(response.data.error.message, { position: "bottom-left" });
       } else if (response?.data) {
-        // Transforma os dados para adicionar o campo horarios, conforme a lógica que desejar
         const dadosTransformados = response.data.content.map((item: any) => ({
           ...item,
           modalidade: item.modalidade === "REMOTO" ? "Remoto" : "Presencial",
@@ -197,21 +219,47 @@ const PageLista = () => {
     }
   };
 
+  const selecionarProfissional = (profissional: any) => {
+    setProfissionalSelecionado(profissional);
+    pesquisarRegistro(null, profissional);
+  };
+
+  const trocarProfissional = () => {
+    setProfissionalSelecionado(null);
+    setDados({ content: [], totalPages: 0, number: 0 });
+  };
+
   useEffect(() => {
-    chamarFuncao("pesquisar");
-  }, []);
+    if (auth.isLoading) return;
+    if (isProfissional) chamarFuncao("pesquisar");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.isLoading]);
 
   return (
     <main className="flex justify-center mx-auto ml-14">
       <div className="w-full max-w-screen-2xl px-4 sm:px-6 md:px-8 lg:px-10 py-6">
-        <Cabecalho dados={estrutura.cabecalho} />
-        <div className="rounded-lg shadow-sm p-4 md:p-6">
-          <Tabela
-            dados={dados}
-            estrutura={estrutura}
-            chamarFuncao={chamarFuncao}
-          />
-        </div>
+        <Cabecalho dados={estruturaPagina.cabecalho} />
+        {!isProfissional && !profissionalSelecionado ? (
+          <TabelaSelecaoPessoa tipo="profissional" onSelecionar={selecionarProfissional} />
+        ) : (
+          <>
+            {!isProfissional && (
+              <PessoaSelecionada
+                tipo="profissional"
+                pessoa={profissionalSelecionado}
+                titulo="Cronogramas do profissional"
+                onTrocar={trocarProfissional}
+              />
+            )}
+            <div className="rounded-lg shadow-sm p-4 md:p-6">
+              <Tabela
+                dados={dados}
+                estrutura={estruturaPagina}
+                chamarFuncao={chamarFuncao}
+              />
+            </div>
+          </>
+        )}
       </div>
     </main>
   );
