@@ -13,8 +13,7 @@ export default function PageRegister() {
                 <div className="container text-base text-justify space-y-3">
                     <p><strong>Sua conta foi criada com sucesso! Siga os próximos passos:</strong></p>
                     <p><strong>1. Confirme seu e-mail:</strong> Acesse sua caixa de entrada e clique no link de confirmação que enviamos para você.</p>
-                    <p><strong>2. Acesso Inicial:</strong> Após a confirmação, você terá acesso ao sistema como <strong>visitante</strong>.</p>
-                    <p><strong>3. Solicite seu perfil correto (se necessário):</strong> Se você for estudante, professor, técnico ou gestor, faça o login e solicite a alteração do seu nível de acesso dentro da plataforma.</p>
+                    <p><strong>2. Acesso:</strong> Após a confirmação, faça o login. Você terá acesso ao sistema como <strong>estudante</strong>.</p>
                     <p>Clique no botão abaixo para ser redirecionado à página de login.</p>
 
                 </div>

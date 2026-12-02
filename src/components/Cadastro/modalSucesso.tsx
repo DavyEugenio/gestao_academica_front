@@ -62,17 +62,7 @@ function ModalTipo() {
                                 </div>
                                 <div>
                                     <h3 className="font-semibold text-gray-800">2. Acesso Inicial</h3>
-                                    <p className="text-gray-600 text-sm">Após confirmação, você terá acesso como <strong>visitante</strong></p>
-                                </div>
-                            </div>
-
-                            <div className="flex items-start">
-                                <div className="flex-shrink-0 bg-amber-100 rounded-full p-2 mr-3">
-                                    <Groups2 className="h-5 w-5 text-amber-600" />
-                                </div>
-                                <div>
-                                    <h3 className="font-semibold text-gray-800">3. Solicite seu perfil</h3>
-                                    <p className="text-gray-600 text-sm">Se for estudante, professor ou técnico, solicite a alteração do seu nível de acesso</p>
+                                    <p className="text-gray-600 text-sm">Após a confirmação, faça o login. Você terá acesso como <strong>estudante</strong></p>
                                 </div>
                             </div>
                         </div>

@@ -3,6 +3,17 @@ import { createContext, useState, useEffect, ReactNode, useContext } from 'react
 import { AuthService } from '@/app/authentication/auth.service';
 import * as TokenService from '@/app/authentication/auth.token';
 import { ensureAuthenticated } from '@/utils/api';
+import { semPerfil } from '@/utils/permissoesRotas';
+
+export const MENSAGEM_SEM_PERFIL =
+  'Sua conta não possui um perfil de acesso ao sistema. Procure a PRAE para regularizar o cadastro.';
+
+const encerrarSessao = async () => {
+  try {
+    await AuthService.logout();
+  } catch {
+  }
+};
 
 interface Session {
   roles: string[];
@@ -29,6 +40,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const ok = await ensureAuthenticated();
         if (ok) {
           const sess = await AuthService.loadSession();
+          if (semPerfil(sess.roles)) {
+            await encerrarSessao();
+            setSession(null);
+            return;
+          }
           setSession(sess);
           TokenService.startTokenRefreshSchedule();
         }
@@ -43,6 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const login = async (email: string, password: string) => {
     await AuthService.login(email, password);
     const sess = await AuthService.loadSession();
+    if (semPerfil(sess.roles)) {
+      await encerrarSessao();
+      setSession(null);
+      throw new Error(MENSAGEM_SEM_PERFIL);
+    }
     setSession(sess);
   };
 
