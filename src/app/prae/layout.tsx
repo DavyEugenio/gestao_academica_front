@@ -57,7 +57,13 @@ export default function PraeLayout({ children }: { children: React.ReactNode }) 
           label: "Início",
           route: "/home",
           icon: <Home fontSize="small" className="text-white" />,
-          roles: ["administrador", "gestor", "tecnico", "aluno", "visitante", "professor"],
+          roles: ["administrador"],
+        },
+        {
+          label: "Início",
+          route: "/prae",
+          icon: <Home fontSize="small" className="text-white" />,
+          roles: ["gestor", "tecnico", "aluno", "visitante", "professor"],
         },
         {
           label: "Gerenciar Estudantes",

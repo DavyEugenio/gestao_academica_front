@@ -75,21 +75,7 @@ export default function HomePage() {
       route: "/prae",
       description: "Acesse o módulo Prae",
       image: "/assets/brasaoUfapeCol.png",
-    },
-    {
-      id: "gestao-editais",
-      name: "Editais",
-      route: "/gestao-edital",
-      description: "Acesse o módulo de Editais",
-      image: "/assets/brasaoUfapeCol.png",
-    },
-    {
-      id: "gestao-extra-sisu",
-      name: "Extra Sisu",
-      route: "/gestao-extra-sisu",
-      description: "Acesse o módulo Extra Sisu",
-      image: "/assets/brasaoUfapeCol.png",
-    },
+    }
   ];
 
   // Favoritar/Desfavoritar
