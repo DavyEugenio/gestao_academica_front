@@ -15,6 +15,7 @@ import {
   Schedule,
   AccountBalance,
   Assignment,
+  PersonAdd,
 } from "@mui/icons-material";
 import Cabecalho from "@/components/Layout/Interno/Cabecalho";
 import ModuloCard from "@/components/Layout/Interno/ModuloCard";
@@ -221,6 +222,17 @@ export default function PraeHome() {
 
   const todasAcoesRapidas = [
     {
+      id: "novo-profissional",
+      titulo: "Novo Profissional",
+      descricao: "Cadastrar um novo profissional da PRAE",
+      icone: <PersonAdd className="w-8 h-8" />,
+      rota: "/prae/profissionais/criar",
+      cor: "bg-green-600",
+      corHover: "hover:bg-green-700",
+      disponivel: true,
+      roles: ["administrador", "gestor"],
+    },
+    {
       id: "meus-recebimentos",
       titulo: "Meus Recebimentos",
       descricao: "Visualizar meus recebimentos",
@@ -256,13 +268,13 @@ export default function PraeHome() {
     {
       id: "credores",
       titulo: "Credores",
-      descricao: "Gerenciar credores",
+      descricao: "Estudantes com benefícios ativos e dados bancários",
       icone: <Group className="w-8 h-8" />,
       rota: "/prae/pagamentos/credores",
       cor: "bg-blue-600",
       corHover: "hover:bg-blue-700",
       disponivel: true,
-      roles: ["administrador", "gestor", "tecnico"],
+      roles: ["administrador", "gestor"],
     },
   ];
 

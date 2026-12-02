@@ -66,6 +66,12 @@ export default function PraeLayout({ children }: { children: React.ReactNode }) 
           roles: isPraeAccess ? ["gestor"] : [""],
         },
         {
+          label: "Gerenciar Profissionais",
+          route: "/prae/profissionais",
+          icon: <Groups2 fontSize="small" className="text-white" />,
+          roles: isPraeAccess ? ["gestor", "administrador"] : [""],
+        },
+        {
           label: "Meu Cadastro",
           route: "/prae/estudantes/atual",
           icon: <School fontSize="small" className="text-white" />,
@@ -112,6 +118,12 @@ export default function PraeLayout({ children }: { children: React.ReactNode }) 
               route: "/prae/pagamentos/folha-pagamento",
               icon: <PendingActions fontSize="small" className="text-white" />,
               roles: isPraeAccess ? ["gestor"] : [""],
+            },
+            {
+              label: "Credores",
+              route: "/prae/pagamentos/credores",
+              icon: <AccountBalance fontSize="small" className="text-white" />,
+              roles: isPraeAccess ? ["gestor", "administrador"] : [""],
             },
             {
               label: "Beneficiários Pagos",

@@ -1,4 +1,5 @@
 "use client"
+import { useAuthService } from '@/app/authentication/auth.hook';
 import withAuthorization from '@/components/AuthProvider/withAuthorization';
 import Cabecalho from '@/components/Layout/Interno/Cabecalho';
 import Tabela from '@/components/Tabela/Estrutura';
@@ -17,7 +18,7 @@ const estrutura: any = {
     migalha: [
       { nome: 'Home', link: '/home' },
       { nome: 'Prae', link: '/prae' },
-      { nome: 'Profissionais', link: '/prae/profissionais/profissionais' },
+      { nome: 'Profissionais', link: '/prae/profissionais' },
     ]
   },
 
@@ -46,7 +47,21 @@ const estrutura: any = {
 
 const PageLista = () => {
   const router = useRouter();
+  const auth = useAuthService();
   const [dados, setDados] = useState<any>({ content: [] });
+
+  // Cadastro (POST /usuario/profissional) e exclusão de outros profissionais são restritos a GESTOR e ADMINISTRADOR
+  const isGestorOuAdmin = auth.isGestor() || auth.isAdmin();
+  const estruturaPagina: any = {
+    ...estrutura,
+    tabela: {
+      ...estrutura.tabela,
+      botoes: estrutura.tabela.botoes.map((botao: any) => ({ ...botao, oculto: !isGestorOuAdmin })),
+      acoes_dropdown: isGestorOuAdmin
+        ? estrutura.tabela.acoes_dropdown
+        : estrutura.tabela.acoes_dropdown.filter((acao: any) => acao.chave !== 'deletar'),
+    },
+  };
 
   const chamarFuncao = (nomeFuncao = "", valor: any = null) => {
     switch (nomeFuncao) {
@@ -54,7 +69,7 @@ const PageLista = () => {
         pesquisarRegistro(valor);
         break;
       case 'adicionar':
-        router.push('/prae/profissionais/criar');
+        if (isGestorOuAdmin) router.push('/prae/profissionais/criar');
         break;
       case 'visualizar':
         visualizarRegistro(valor);
@@ -151,8 +166,10 @@ const PageLista = () => {
   };
 
   useEffect(() => {
+    if (auth.isLoading) return;
     chamarFuncao('pesquisar', null);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth.isLoading]);
 
   return (
     <main className="flex flex-wrap justify-center mx-auto">
@@ -160,7 +177,7 @@ const PageLista = () => {
         <Cabecalho dados={estrutura.cabecalho} />
         <Tabela
           dados={dados}
-          estrutura={estrutura}
+          estrutura={estruturaPagina}
           chamarFuncao={chamarFuncao}
         />
       </div>
