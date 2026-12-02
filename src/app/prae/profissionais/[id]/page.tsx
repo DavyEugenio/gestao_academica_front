@@ -2,7 +2,7 @@
 import withAuthorization from "@/components/AuthProvider/withAuthorization";
 import Cadastro from "@/components/Cadastro/Estrutura";
 import Cabecalho from "@/components/Layout/Interno/Cabecalho";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
@@ -19,11 +19,18 @@ import { useAuthService } from "../../../authentication/auth.hook";
  *                                (GET /profissional/current, PATCH /profissional)
  * - /prae/profissionais/{id}   → gestor/administrador consulta um profissional (somente leitura;
  *                                o backend não tem edição de outro profissional)
+ * Também é exibida em /gestao-acesso/profissionais/{criar|id}, para o administrador;
+ * rotas e migalha seguem o módulo em que a página foi aberta.
  */
 const cadastro = () => {
   const auth = useAuthService();
   const router = useRouter();
+  const pathname = usePathname();
   const { id } = useParams();
+
+  const naGestaoAcesso = pathname.startsWith("/gestao-acesso");
+  const rotaModulo = naGestaoAcesso ? "/gestao-acesso" : "/prae";
+  const rotaBase = rotaModulo + "/profissionais";
 
   const [dadosPreenchidos, setDadosPreenchidos] = useState<any>({});
 
@@ -39,12 +46,12 @@ const cadastro = () => {
       titulo: isCreateMode ? "Cadastrar Profissional" : isProprioCadastro ? "Meu Cadastro" : "Profissional",
       migalha: [
         { nome: 'Home', link: '/home' },
-        { nome: 'Prae', link: '/prae' },
+        naGestaoAcesso ? { nome: 'Gestão de Acesso', link: '/gestao-acesso' } : { nome: 'Prae', link: '/prae' },
         isProprioCadastro ? { nome: 'Meu Cadastro', link: '/prae/profissionais/atual' } :
-          { nome: 'Profissionais', link: '/prae/profissionais' },
+          { nome: 'Profissionais', link: rotaBase },
         {
           nome: isEditMode ? "Editar" : "Criar",
-          link: `/prae/profissionais/${isEditMode ? id : "criar"}`,
+          link: `${rotaBase}/${isEditMode ? id : "criar"}`,
         }
       ],
     },
@@ -172,7 +179,7 @@ const cadastro = () => {
 
   const voltarRegistro = () => {
     if (isProprioCadastro) router.push("/prae");
-    else router.push("/prae/profissionais");
+    else router.push(rotaBase);
   };
 
   const checarObrigatorios = () => {
@@ -243,7 +250,7 @@ const cadastro = () => {
         confirmButtonText: "OK",
         confirmButtonColor: "#972E3F",
       }).then(() => {
-        if (isCreateMode) router.push("/prae/profissionais");
+        if (isCreateMode) router.push(rotaBase);
       });
     } catch (error) {
       console.error("DEBUG: Erro ao salvar registro:", error);
@@ -280,6 +287,11 @@ const cadastro = () => {
         toast.error("Apenas gestores e administradores podem cadastrar profissionais.", { position: "top-left" });
         router.push("/prae");
       }
+      return;
+    }
+    // Em Gestão de Acesso, a gestão de profissionais é do administrador
+    if (naGestaoAcesso && !auth.isAdmin()) {
+      router.replace("/prae/profissionais/" + id);
       return;
     }
     if (id === "atual" || isProprioCadastro) chamarFuncao("editar", "current");

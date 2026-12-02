@@ -3,17 +3,15 @@
 import { useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Security,
   Person,
-  Business,
   Group,
   School,
-  Assignment,
   Add,
   Speed,
   Info,
   ManageAccounts,
   PersonAdd,
+  Badge,
 } from "@mui/icons-material";
 import Cabecalho from "@/components/Layout/Interno/Cabecalho";
 import ModuloCard from "@/components/Layout/Interno/ModuloCard";
@@ -71,6 +69,17 @@ export default function GestaoAcessoHome() {
       roles: ["administrador"],
     },
     {
+      id: "profissionais",
+      titulo: "Profissionais",
+      descricao: "Gerencie os profissionais da PRAE",
+      icone: <Badge className="w-8 h-8" />,
+      rota: "/gestao-acesso/profissionais",
+      cor: "bg-green-500",
+      corHover: "hover:bg-green-600",
+      disponivel: true,
+      roles: ["administrador"],
+    },
+    {
       id: "cursos",
       titulo: "Cursos",
       descricao: "Gerencie os cursos do sistema",
@@ -79,7 +88,7 @@ export default function GestaoAcessoHome() {
       cor: "bg-purple-500",
       corHover: "hover:bg-purple-600",
       disponivel: true,
-      roles: ["administrador"],
+      roles: ["administrador", "gestor"],
     },
     {
       id: "etnia",
@@ -96,17 +105,6 @@ export default function GestaoAcessoHome() {
 
   const todasAcoesRapidas = [
     {
-      id: "novo-usuario",
-      titulo: "Novo Usuário",
-      descricao: "Criar um novo usuário no sistema",
-      icone: <Add className="w-8 h-8" />,
-      rota: "/gestao-acesso/usuarios/criar",
-      cor: "bg-emerald-500",
-      corHover: "hover:bg-emerald-600",
-      disponivel: true,
-      roles: ["administrador"],
-    },
-    {
       id: "novo-gestor",
       titulo: "Novo Gestor",
       descricao: "Cadastrar um novo gestor da PRAE",
@@ -114,6 +112,17 @@ export default function GestaoAcessoHome() {
       rota: "/gestao-acesso/gestores/criar",
       cor: "bg-rose-600",
       corHover: "hover:bg-rose-700",
+      disponivel: true,
+      roles: ["administrador"],
+    },
+    {
+      id: "novo-profissional",
+      titulo: "Novo Profissional",
+      descricao: "Cadastrar um novo profissional da PRAE",
+      icone: <PersonAdd className="w-8 h-8" />,
+      rota: "/gestao-acesso/profissionais/criar",
+      cor: "bg-green-600",
+      corHover: "hover:bg-green-700",
       disponivel: true,
       roles: ["administrador"],
     },
@@ -126,18 +135,7 @@ export default function GestaoAcessoHome() {
       cor: "bg-cyan-500",
       corHover: "hover:bg-cyan-600",
       disponivel: true,
-      roles: ["administrador"],
-    },
-    {
-      id: "nova-solicitacao",
-      titulo: "Nova Solicitação",
-      descricao: "Criar uma nova solicitação de acesso",
-      icone: <Add className="w-8 h-8" />,
-      rota: "/gestao-acesso/solicitacoes/criar",
-      cor: "bg-blue-600",
-      corHover: "hover:bg-blue-700",
-      disponivel: true,
-      roles: ["aluno", "professor", "visitante", "tecnico", "gestor"],
+      roles: ["administrador", "gestor"],
     },
   ];
 

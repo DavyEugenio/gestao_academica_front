@@ -4,7 +4,7 @@ import withAuthorization from '@/components/AuthProvider/withAuthorization';
 import Cabecalho from '@/components/Layout/Interno/Cabecalho';
 import Tabela from '@/components/Tabela/Estrutura';
 import { generica } from '@/utils/api';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import Swal from 'sweetalert2';
@@ -12,15 +12,6 @@ import Swal from 'sweetalert2';
 const estrutura: any = {
 
   uri: "profissional", //caminho base
-
-  cabecalho: { //cabecalho da pagina
-    titulo: "Profissionais",
-    migalha: [
-      { nome: 'Home', link: '/home' },
-      { nome: 'Prae', link: '/prae' },
-      { nome: 'Profissionais', link: '/prae/profissionais' },
-    ]
-  },
 
   tabela: {
     configuracoes: {
@@ -45,10 +36,28 @@ const estrutura: any = {
 
 }
 
+/**
+ * Lista de profissionais, exibida em dois módulos:
+ * - /prae/profissionais           → área da PRAE
+ * - /gestao-acesso/profissionais  → Gestão de Acesso (somente administrador)
+ * Rotas e migalha seguem o módulo em que a página foi aberta.
+ */
 const PageLista = () => {
   const router = useRouter();
+  const pathname = usePathname();
   const auth = useAuthService();
   const [dados, setDados] = useState<any>({ content: [] });
+
+  const naGestaoAcesso = pathname.startsWith('/gestao-acesso');
+  const rotaBase = naGestaoAcesso ? '/gestao-acesso/profissionais' : '/prae/profissionais';
+  const cabecalho = {
+    titulo: "Profissionais",
+    migalha: [
+      { nome: 'Home', link: '/home' },
+      naGestaoAcesso ? { nome: 'Gestão de Acesso', link: '/gestao-acesso' } : { nome: 'Prae', link: '/prae' },
+      { nome: 'Profissionais', link: rotaBase },
+    ]
+  };
 
   // Cadastro (POST /usuario/profissional) e exclusão de outros profissionais são restritos a GESTOR e ADMINISTRADOR
   const isGestorOuAdmin = auth.isGestor() || auth.isAdmin();
@@ -69,7 +78,7 @@ const PageLista = () => {
         pesquisarRegistro(valor);
         break;
       case 'adicionar':
-        if (isGestorOuAdmin) router.push('/prae/profissionais/criar');
+        if (isGestorOuAdmin) router.push(rotaBase + '/criar');
         break;
       case 'visualizar':
         visualizarRegistro(valor);
@@ -109,7 +118,7 @@ const PageLista = () => {
 
   // Função que visualiza um registro
   const visualizarRegistro = (item: any) => {
-    router.push('/prae/profissionais/' + item.id);
+    router.push(rotaBase + '/' + item.id);
   };
 
   // Função que deleta um registro
@@ -167,6 +176,11 @@ const PageLista = () => {
 
   useEffect(() => {
     if (auth.isLoading) return;
+    // Em Gestão de Acesso, a gestão de profissionais é do administrador
+    if (naGestaoAcesso && !auth.isAdmin()) {
+      router.replace('/prae/profissionais');
+      return;
+    }
     chamarFuncao('pesquisar', null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.isLoading]);
@@ -174,7 +188,7 @@ const PageLista = () => {
   return (
     <main className="flex flex-wrap justify-center mx-auto">
       <div className="w-full sm:w-11/12 2xl:w-10/12 p-4 sm:p-6 md:p-8 lg:p-12 :p-16 2xl:p-20 pt-7 md:pt-8 md:pb-8 ">
-        <Cabecalho dados={estrutura.cabecalho} />
+        <Cabecalho dados={cabecalho} />
         <Tabela
           dados={dados}
           estrutura={estruturaPagina}

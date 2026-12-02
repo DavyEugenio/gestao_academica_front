@@ -1,7 +1,7 @@
 import React from "react";
 import { Metadata } from "next";
 import ClientWrapper from "@/components/AuthProvider/ClientWrapper";
-import { School, PendingActions, Groups2, Diversity3, AccountCircleOutlined, House, Book, Summarize, HowToReg, AssignmentInd, ManageAccounts } from "@mui/icons-material";
+import { School, PendingActions, Groups2, Diversity3, AccountCircleOutlined, House, Book, Summarize, HowToReg, AssignmentInd, ManageAccounts, Badge } from "@mui/icons-material";
 import { InternalLayoutConfig } from "@/types/InternalLayoutConf";
 
 
@@ -58,7 +58,7 @@ export default function EfrotasLayout({ children }: { children: React.ReactNode 
           label: "Cursos",
           route: "/gestao-acesso/cursos",
           icon: <Book fontSize="small" className="text-white" />,
-          roles: ["administrador"],
+          roles: ["administrador", "gestor"],
         },
         {
           label: "Usuários",
@@ -70,6 +70,12 @@ export default function EfrotasLayout({ children }: { children: React.ReactNode 
           label: "Gestores",
           route: "/gestao-acesso/gestores",
           icon: <ManageAccounts fontSize="small" className="text-white" />,
+          roles: ["administrador"],
+        },
+        {
+          label: "Profissionais",
+          route: "/gestao-acesso/profissionais",
+          icon: <Badge fontSize="small" className="text-white" />,
           roles: ["administrador"],
         },
         {
