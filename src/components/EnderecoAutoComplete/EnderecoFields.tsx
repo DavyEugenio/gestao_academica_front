@@ -28,7 +28,7 @@ export const EnderecoFields: React.FC<EnderecoFieldsProps> = ({
     complemento: 'complemento',
   }
 }) => {
-  const { endereco, loading } = useCep(cepValue);
+  const { endereco, loading, error } = useCep(cepValue);
   const lastCepAppliedRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +48,8 @@ export const EnderecoFields: React.FC<EnderecoFieldsProps> = ({
       if (!item.key) return;
       const current = values[item.key];
       const next = item.value || '';
-      if (current !== next) {
+      // CEPs genéricos (ex.: cidade inteira) vêm sem rua/bairro: não apaga o que o usuário já digitou
+      if (next && current !== next) {
         onFieldChange(item.key, next);
       }
     });
@@ -57,8 +58,9 @@ export const EnderecoFields: React.FC<EnderecoFieldsProps> = ({
   }, [endereco, disabled, onFieldChange, fieldMap, values]);
 
   return (
-    <div className="text-xs text-gray-500 mt-1">
-      {loading && 'Buscando CEP...'}
+    <div className="text-xs mt-1">
+      {loading && <span className="text-gray-500">Buscando CEP...</span>}
+      {!loading && error && <span className="text-red-500">{error}</span>}
     </div>
   );
 };
