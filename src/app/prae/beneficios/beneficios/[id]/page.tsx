@@ -8,12 +8,30 @@ import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 import Swal from "sweetalert2";
 import { generica } from "@/utils/api";
-import TabelaEstudantes from "@/components/Tabela/Estudantes/TabelaEstudante";
+import { PessoaSelecionada, TabelaSelecaoPessoa } from "@/components/SelecaoPessoa/SelecaoPessoa";
 import { set } from "zod";
 import Tabela from "@/components/Tabela/Estrutura";
 import { PagamentosBeneficio } from "@/types/pagamentoBeneficio.interface";
 import { all } from "axios";
 import Modal from "@/components/Modal/Modal"; // Adicione este import se tiver um componente Modal
+
+const informacoesEstudante = (estudante: any) => {
+  const banco = estudante?.dadosBancarios;
+  return [
+    { rotulo: "Matrícula", valor: estudante?.matricula },
+    { rotulo: "Curso", valor: estudante?.curso?.nome },
+    { rotulo: "E-mail", valor: estudante?.email },
+    { rotulo: "Telefone", valor: estudante?.telefone ? aplicarMascara(estudante.telefone, "celular") : null },
+    {
+      rotulo: "Renda per capita",
+      valor: estudante?.rendaPercapta != null ? aplicarMascara(estudante.rendaPercapta, "valor") : null,
+    },
+    {
+      rotulo: "Dados bancários",
+      valor: banco ? [banco.banco, `Ag. ${banco.agencia}`, `Conta ${banco.conta}`].filter(Boolean).join(" · ") : null,
+    },
+  ];
+};
 
 const cadastro = () => {
   const router = useRouter();
@@ -22,8 +40,7 @@ const cadastro = () => {
   const abertoComoInativo = useSearchParams().get("inativo") === "true";
   const [dadosPreenchidos, setDadosPreenchidos] = useState<any>({});
   const [tipoBeneficioSelecionado, setTipoBeneficioSelecionado] = useState<any | null>(null);
-  const [estudanteSelecionado, setEstudanteSelecionado] = useState<Object | null>(null);
-  const [estudantes, setEstudantes] = useState<any>({ content: [] });
+  const [estudanteSelecionado, setEstudanteSelecionado] = useState<any>(null);
   const [tipoBeneficio, setTipoBeneficio] = useState<any[]>([]);
   const [pagamentosEfetuados, setPagamentosEfetuados] = useState<PagamentosBeneficio[]>([]);
   const [showCancelModal, setShowCancelModal] = useState(false); // Estado para controlar o modal de cancelamento
@@ -32,7 +49,6 @@ const cadastro = () => {
     parecerTermino: "",
     motivoEncerramento: ""
   });
-  const acoesEstudante: Array<Object> = [{ nome: "Selecionar", chave: "selecionarEstudante" }];
 
   const motivosEncerramentoOptions = [
     { chave: "CONCLUSAO_CURSO", valor: "Conclusão do curso" },
@@ -113,24 +129,6 @@ const cadastro = () => {
     },
     cadastro: {
       campos: [
-        {
-          line: 1,
-          colSpan: "md:col-span-3",
-          nome: "Aluno",
-          chave: "estudante",
-          tipo: "text",
-          bloqueado: true,
-          visivel: estudanteSelecionado,
-          obrigatorio: true,
-        },
-        {
-          line: 1,
-          colSpan: "md:col-span-1",
-          nome: "Remover Estudante",
-          tipo: "button",
-          funcao: "desselecionarEstudante",
-          visivel: !isEditMode && estudanteSelecionado, 
-        },
         {
           chave: "estudanteId",
           tipo: "number",
@@ -320,9 +318,6 @@ const cadastro = () => {
         editarRegistro(valor);
         break;
       case "pesquisar":
-        if (!isEditMode) {
-          pesquisarEstudantes(valor);
-        }
         pesquisarTipoBeneficio();
         break;
       case "selecionarEstudante":
@@ -330,7 +325,6 @@ const cadastro = () => {
         setDadosPreenchidos((prev: any) => ({
           ...prev,
           estudanteId: valor.id,
-          estudante: `${valor.nome} (${valor.cpf})`,
         }));
         break;
       case "desselecionarEstudante":
@@ -338,7 +332,6 @@ const cadastro = () => {
         setDadosPreenchidos((prev: any) => ({
           ...prev,
           estudanteId: null,
-          estudante: "",
         }));
         break;
       case "abrirModalCancelamento":
@@ -454,29 +447,6 @@ const cadastro = () => {
     router.push(somenteVisualizacao ? "/prae/beneficios/beneficios-inativos" : "/prae/beneficios/beneficios");
   };
 
-  const pesquisarEstudantes = async (params = null) => {
-    try {
-      let body = {
-        metodo: "get",
-        uri: "/estudantes",
-        params: params != null ? params : { size: 10, page: 0 },
-        data: {},
-      };
-      const response = await generica(body);
-      if (response && response.data.errors != undefined) {
-        toast("Erro. Tente novamente!", { position: "bottom-left" });
-      } else if (response && response.data.error != undefined) {
-        toast(response.data.error.message, { position: "bottom-left" });
-      } else {
-        if (response && response.data) {
-          setEstudantes(response.data);
-        }
-      }
-    } catch (error) {
-      console.error("Erro ao carregar registros:", error);
-    }
-  };
-
   const pesquisarEstudante = async (estudanteId: any) => {
     try {
       let body = {
@@ -492,7 +462,6 @@ const cadastro = () => {
         toast(response.data.error.message, { position: "bottom-left" });
       } else {
         if (response && response.data) {
-          setEstudantes({ content: [response.data] });
           chamarFuncao("selecionarEstudante", response.data);
         }
       }
@@ -824,16 +793,20 @@ const cadastro = () => {
     <main className="flex flex-wrap justify-center mx-auto">
       <div className="w-full md:w-11/12 lg:w-10/12 2xl:w-3/4 max-w-6xl p-4 pt-10 md:pt-12 md:pb-12">
         <Cabecalho dados={estrutura.cabecalho} />
-        {!dadosPreenchidos?.estudanteId && (
-          <>
-            <h2 className="text-3xl">Estudantes</h2>
-            <TabelaEstudantes
-              botoes={[]}
-              acoes={acoesEstudante}
-              dados={estudantes}
-              chamarFuncao={chamarFuncao}
-            />
-          </>
+        {!isEditMode && !estudanteSelecionado && (
+          <TabelaSelecaoPessoa
+            tipo="estudante"
+            onSelecionar={(estudante) => chamarFuncao("selecionarEstudante", estudante)}
+          />
+        )}
+        {estudanteSelecionado && (
+          <PessoaSelecionada
+            tipo="estudante"
+            pessoa={estudanteSelecionado}
+            titulo="Beneficiário"
+            onTrocar={isEditMode ? undefined : () => chamarFuncao("desselecionarEstudante")}
+            informacoes={isEditMode ? informacoesEstudante(estudanteSelecionado) : []}
+          />
         )}
         {pagamentosEfetuados.length > 0 && isEditMode && (
           <>
