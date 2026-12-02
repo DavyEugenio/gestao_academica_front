@@ -73,12 +73,13 @@ const PageLista = () => {
         const body = {
           metodo: 'get',
           uri: '/estudantes',
-          params: {},
+          params: { size: 1000, page: 0 },
           data: {}
         };
         const response = await generica(body);
         if (response && response.data) {
-          setEstudantes(response.data);
+          // GET /estudantes retorna Page<EstudanteResponse>
+          setEstudantes(Array.isArray(response.data) ? response.data : (response.data.content ?? []));
         }
       } catch (error) {
         toast.error("Erro ao buscar estudantes");
@@ -96,13 +97,13 @@ const PageLista = () => {
     const termo = busca.toLowerCase();
     setSugestoes(
       estudantes.filter(e =>
-        e.aluno?.nome?.toLowerCase().includes(termo)
+        e.nome?.toLowerCase().includes(termo)
       )
     );
   }, [busca, estudantes]);
 
   // Busca agendamentos do aluno selecionado
-  const buscarAgendamentosAluno = async (idAluno: number) => {
+  const buscarAgendamentosAluno = async (idAluno: string) => {
     try {
       let body = {
         metodo: 'get',
@@ -124,7 +125,7 @@ const PageLista = () => {
   // Quando seleciona um aluno da lista
   const selecionarAluno = (aluno: any) => {
     setAlunoSelecionado(aluno);
-    setBusca(aluno.aluno?.nome || '');
+    setBusca(aluno?.nome || '');
     setSugestoes([]);
     buscarAgendamentosAluno(aluno.id);
   };
@@ -229,7 +230,7 @@ const PageLista = () => {
                   className="px-3 py-2 hover:bg-blue-100 cursor-pointer"
                   onClick={() => selecionarAluno(aluno)}
                 >
-                  {aluno.aluno?.nome}
+                  {aluno?.nome}
                 </li>
               ))}
             </ul>

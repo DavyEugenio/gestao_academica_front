@@ -11,9 +11,7 @@ import Swal from "sweetalert2";
 interface Pagamento {
   id: string;
   estudantes: {
-    aluno: {
-      nome: string;
-    };
+    nome: string;
   };
   tipoBeneficio: {
     tipo: string;
@@ -91,7 +89,7 @@ const PageLista = () => {
       colunas: [
         {
           nome: "Nome",
-          chave: "estudantes.aluno.nome",
+          chave: "estudantes.nome",
           tipo: "texto",
           pesquisar: true,
         },
@@ -190,7 +188,7 @@ const PageLista = () => {
         const fim = item.fimBeneficio ? new Date(item.fimBeneficio) : null;
         return {
           id: item.id,
-          nome: item.estudantes?.aluno?.nome || "Nome não disponível",
+          nome: item.estudantes?.nome || "Nome não disponível",
           valor: item.valorPagamento || 0,
           tipo: item.tipoBeneficio?.tipo || "Tipo não disponível",
           fimBeneficio: fim,

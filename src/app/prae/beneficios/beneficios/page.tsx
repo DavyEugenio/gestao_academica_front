@@ -32,8 +32,8 @@ const estrutura: any = {
       { nome: 'Adicionar', chave: 'adicionar', bloqueado: false }, //nome(string),chave(string),bloqueado(booleano)
     ],
     colunas: [ //colunas da tabela
-      { nome: "Beneficiário", chave:"estudantes.aluno.nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
-      { nome: "CPF", chave:"estudantes.aluno.cpf", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
+      { nome: "Beneficiário", chave:"estudantes.nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
+      { nome: "CPF", chave:"estudantes.cpf", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
       { nome: "Tipo", chave: "tipoBeneficio.tipo", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
       { nome: "Valor", chave: "tipoBeneficio.valorBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
       { nome: "Natureza", chave: "tipoBeneficio.naturezaBeneficio", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },

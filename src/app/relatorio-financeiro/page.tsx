@@ -65,23 +65,20 @@ type PagamentoItem = {
     valorPagamento: number;
     status: boolean;
     estudantes: {
-      id: number;
-      aluno: {
-        id: string;
+      id: string;
+      nome: string;
+      nomeSocial: string;
+      cpf: string;
+      email: string;
+      telefone: string;
+      matricula: string;
+      curso: {
+        id: number;
         nome: string;
-        nomeSocial: string;
-        cpf: string;
-        email: string;
-        telefone: string;
-        matricula: string;
-        curso: {
-          id: number;
-          nome: string;
-        };
-        tipoEtnia: {
-          id: number;
-          tipo: string;
-        };
+      };
+      tipoEtnia: {
+        id: number;
+        tipo: string;
       };
       rendaPercapta: number;
       contatoFamilia: string;

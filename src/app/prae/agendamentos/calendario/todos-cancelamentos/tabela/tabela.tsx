@@ -171,7 +171,7 @@ const Tabela = ({ dados = null, estrutura = null, chamarFuncao = null }: any) =>
       .toLowerCase();
 
     dadosFiltrados = dadosFiltrados.filter((item: any) => {
-      const nomeAlunoNormalizado = (item.agendamento?.estudante?.aluno || '')
+      const nomeAlunoNormalizado = (item.agendamento?.estudante?.nome || '')
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase();

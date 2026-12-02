@@ -59,7 +59,7 @@ const cadastro = () => {
           line: 1,
           colSpan: "md:col-span-1",
           nome: "Beneficiario",
-          chave: isEditMode ? "beneficio.estudantes.aluno.nome" : "auxilioId",
+          chave: isEditMode ? "beneficio.estudantes.nome" : "auxilioId",
           bloqueado: isEditMode,
           tipo: "text",
           mensagem: "Digite",

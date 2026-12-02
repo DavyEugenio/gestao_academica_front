@@ -25,18 +25,8 @@ interface TipoBeneficio {
   valorBeneficio: number | string;
 }
 
+// EstudanteResponse: os dados pessoais vêm direto no estudante (herdados de UsuarioResponse)
 interface Estudantes {
-  id: number;
-  aluno: Aluno;
-  rendaPercapta: number;
-  contatoFamilia: string;
-  deficiente: boolean;
-  tipoDeficiencia: any;
-  endereco: Endereco;
-  dadosBancarios: any;
-}
-
-interface Aluno {
   id: string;
   nome: string;
   nomeSocial: string;
@@ -46,6 +36,12 @@ interface Aluno {
   matricula: string;
   curso: Curso;
   tipoEtnia: TipoEtnia;
+  rendaPercapta: number;
+  contatoFamilia: string;
+  deficiente: boolean;
+  tipoDeficiencia: any;
+  endereco: Endereco;
+  dadosBancarios: any;
 }
 
 interface Curso {
