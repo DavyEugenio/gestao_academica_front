@@ -71,7 +71,7 @@ const PageLista = () => {
         try {
             let body = {
                 metodo: 'get',
-                uri: '/prae/auxilio/pendentes',
+                uri: '/auxilio/pendentes',
                 //+ '/page',
                 params: params != null ? params : { size: 10, page: 0 },
                 data: {}
@@ -137,7 +137,7 @@ const PageLista = () => {
             try {
                 const body = {
                     metodo: 'delete',
-                    uri: '/prae/' + estrutura.uri + '/' + item.id,
+                    uri: '/' + estrutura.uri + '/' + item.id,
                     params: {},
                     data: {}
                 };

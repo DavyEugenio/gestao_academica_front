@@ -124,7 +124,7 @@ const cadastro = () => {
 
       const body = {
         metodo: "post",
-        uri: "/auth/" + estrutura.uri,
+        uri: "/" + estrutura.uri,
         params: {},
       };
 
@@ -174,7 +174,7 @@ const cadastro = () => {
     try {
       const body = {
         metodo: "get",
-        uri: "/auth/" + estrutura.uri + "/" + item,
+        uri: "/" + estrutura.uri + "/" + item,
         params: {},
         data: item,
       };

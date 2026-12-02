@@ -35,7 +35,7 @@ const cadastro = () => {
       // Carrega os dados básicos da unidade
       const response = await generica({
         metodo: "get",
-        uri: `/auth/unidade-administrativa/${id}`,
+        uri: `/unidade-administrativa/${id}`,
         params: {},
         data: {},
       });
@@ -47,7 +47,7 @@ const cadastro = () => {
         if (dados.unidadePaiId && !dados.unidadePai) {
           const responsePai = await generica({
             metodo: "get",
-            uri: `/auth/unidade-administrativa/${dados.unidadePaiId}`,
+            uri: `/unidade-administrativa/${dados.unidadePaiId}`,
             params: {},
             data: {},
           });
@@ -64,7 +64,7 @@ const cadastro = () => {
         if (dados.tipoUnidadeAdministrativaId && !dados.tipoUnidadeAdministrativa) {
           const responseTipo = await generica({
             metodo: "get",
-            uri: `/auth/tipo-unidade-administrativa/${dados.tipoUnidadeAdministrativaId}`,
+            uri: `/tipo-unidade-administrativa/${dados.tipoUnidadeAdministrativaId}`,
             params: {},
             data: {},
           });
@@ -259,7 +259,7 @@ const cadastro = () => {
     const unidadeId = Number(id);
     const response = await generica({
       metodo: "get",
-      uri: `/auth/unidade-administrativa/${unidadeId}/funcionarios`,
+      uri: `/unidade-administrativa/${unidadeId}/funcionarios`,
       params: { size: 50, page: 0 },
       data: {},
     });
@@ -281,8 +281,8 @@ const cadastro = () => {
     let totalProfessores = 0;
 
     const [responseTecnicos, responseProfessores] = await Promise.all([
-      generica({ metodo: "get", uri: "/auth/tecnico", params: { size: 50, page: 0 }, data: {} }),
-      generica({ metodo: "get", uri: "/auth/professor", params: { size: 50, page: 0 }, data: {} }),
+      generica({ metodo: "get", uri: "/tecnico", params: { size: 50, page: 0 }, data: {} }),
+      generica({ metodo: "get", uri: "/professor", params: { size: 50, page: 0 }, data: {} }),
     ]);
 
     if (responseTecnicos?.data && !responseTecnicos.data.errors) {
@@ -334,7 +334,7 @@ const cadastro = () => {
 
       const response = await generica({
         metodo: "post",
-        uri: `/auth/unidade-administrativa/${unidadeId}/funcionarios`,
+        uri: `/unidade-administrativa/${unidadeId}/funcionarios`,
         params: {},
         data: { usuarioId },
       });
@@ -354,7 +354,7 @@ const cadastro = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/auth/unidade-administrativa',
+        uri: '/unidade-administrativa',
         params: params != null ? params : { size: 25, page: 0 },
         data: {}
       }
@@ -376,7 +376,7 @@ const cadastro = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/auth/tipo-unidade-administrativa',
+        uri: '/tipo-unidade-administrativa',
         params: params != null ? params : { size: 25, page: 0 },
         data: {}
       };
@@ -429,7 +429,7 @@ const cadastro = () => {
 
       const response = await generica({
         metodo: "delete",
-        uri: `/auth/unidade-administrativa/${unidadeId}/funcionarios`,
+        uri: `/unidade-administrativa/${unidadeId}/funcionarios`,
         params: {},
         data: { usuarioId },
       });

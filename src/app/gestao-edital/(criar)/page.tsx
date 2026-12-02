@@ -7,7 +7,7 @@ import Cabecalho from "@/components/Layout/Interno/Cabecalho";
 import EtapaForm from "@/components/EditalModelo/EtapaForm";
 import CampoPersonalizadoForm from "@/components/EditalModelo/CampoPersonalizadoForm";
 import { tipoEditalSchema, TipoEditalFormData } from "@/types/editalTypes";
-import { EditalService } from "../edital.service";
+import { EditalService } from "../tipo-edital/edital.service";
 import { toast } from "react-toastify";
 import { useRouter } from "next/navigation";
 
@@ -24,7 +24,7 @@ export default function CriarTipoEditalPage() {
       nome: "",
       descricao: "",
       etapas: [],
-      campos: [],
+      camposGerais: [],
     },
   });
 
@@ -38,7 +38,7 @@ export default function CriarTipoEditalPage() {
     fields: camposModeloFields,
     append: appendCampoModelo,
     remove: removeCampoModelo,
-  } = useFieldArray({ control, name: "campos" });
+  } = useFieldArray({ control, name: "camposGerais" });
 
   const onSubmit = async (data: TipoEditalFormData) => {
     const dataOrdenada = {
@@ -140,7 +140,7 @@ export default function CriarTipoEditalPage() {
                 <CampoPersonalizadoForm
                   key={item.id}
                   control={control}
-                  pathPrefix="campos"
+                  pathPrefix="camposGerais"
                   index={index}
                   onRemove={removeCampoModelo}
                 />
@@ -149,11 +149,9 @@ export default function CriarTipoEditalPage() {
                 type="button"
                 onClick={() =>
                   appendCampoModelo({
-                    nome: "",
-                    rotulo: "",
+                    titulo: "",
                     obrigatorio: true,
                     tipoCampo: "TEXTO_CURTO",
-                    opcoes: "",
                   })
                 }
                 className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 text-sm"
@@ -182,7 +180,6 @@ export default function CriarTipoEditalPage() {
                   appendEtapa({
                     nome: "",
                     descricao: "",
-                    obrigatoria: true,
                     ordem: etapasFields.length + 1,
                     campos: [],
                   })

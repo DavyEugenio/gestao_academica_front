@@ -355,24 +355,6 @@ const cadastro = () => {
     return true;
   });
 
-  const currentUser = async (params = null) => {
-    try {
-      let body = {
-        metodo: "get",
-        uri: "/auth/aluno/current",
-        params: params != null ? params : { size: 25, page: 0 },
-        data: {},
-      };
-      const response = await generica(body);
-      if (response && response.data) {
-        response.data.curso = response.data.curso.nome;
-        setDadosPreenchidos(response.data);
-      }
-    } catch (error) {
-      console.error("Erro ao carregar registros:", error);
-    }
-  };
-
   const chamarFuncao = async (nomeFuncao = "", valor: any = null) => {
     switch (nomeFuncao) {
       case "salvar":
@@ -414,39 +396,33 @@ const cadastro = () => {
     return retorno;
   };
 
+  // EstudanteUpdateRequest (PATCH /estudantes): só os campos que o estudante pode alterar
   const transformarDados = (item: any) => {
-    const {
-      cep,
-      rua,
-      complemento,
-      numero,
-      bairro,
-      cidade,
-      estado,
-      rendaPercapta,
-      documentos,
-      ...rest
-    } = item;
-    let formData = new FormData();
-
-    let dadosFormatado = {
-      ...rest,
-      endereco: { cep, rua, complemento, numero, bairro, cidade, estado },
-      rendaPercapta: Number(rendaPercapta)
+    const texto = (v: any) => (typeof v === "string" ? v.trim() : v);
+    const vazioParaNull = (v: any) => {
+      const t = texto(v);
+      return t === "" || t === undefined ? null : t;
     };
-    /*
-    formData.append("dados", new Blob([JSON.stringify(dadosFormatado)], { type: "application/json" }));
-
-    if (documentos) {
-      Object.keys(documentos).forEach((tipoDocumento) => {
-        const file = documentos[tipoDocumento];
-        if (file) {
-          formData.append("arquivos", file, `${tipoDocumento}-${file.name}`);
-        }
-      });
-    }
-    */
-    return dadosFormatado;
+    const deficiente = item.deficiente === true || item.deficiente === "true";
+    return {
+      rendaPercapta:
+        item.rendaPercapta === "" || item.rendaPercapta === null || item.rendaPercapta === undefined
+          ? null
+          : Number(item.rendaPercapta),
+      contatoFamilia: vazioParaNull(item.contatoFamilia),
+      deficiente,
+      tipoDeficiencia: deficiente ? vazioParaNull(item.tipoDeficiencia) : null,
+      endereco: {
+        cep: texto(item.cep),
+        rua: texto(item.rua),
+        numero: texto(item.numero),
+        // @Size(min = 1) no backend: string vazia é rejeitada
+        complemento: vazioParaNull(item.complemento),
+        bairro: texto(item.bairro),
+        cidade: texto(item.cidade),
+        estado: texto(item.estado),
+      },
+    };
   };
 
   const endereco = useEnderecoByCep(cepParaBusca);
@@ -549,9 +525,11 @@ const cadastro = () => {
 
       const dataToSend = transformarDados(item);
       console.log(dataToSend)
+      // O cadastro do estudante é criado junto com a conta (POST /usuario/estudante);
+      // aqui só existe atualização do próprio cadastro.
       const body = {
-        metodo: isEditMode ? "patch" : "post",
-        uri: "/prae/" + estrutura.uri,
+        metodo: "patch",
+        uri: "/" + estrutura.uri,
         params: {},
         data: dataToSend,
       };
@@ -559,19 +537,21 @@ const cadastro = () => {
       const response = await generica(body);
 
       if (!response || response.status < 200 || response.status >= 300) {
-        toast.error("Erro ao salvar cadastro");
+        if (response?.data?.errors) {
+          Object.entries(response.data.errors).forEach(([campo, msg]) => {
+            toast.error(`${campo.replace(/^endereco\./, "")}: ${msg}`, { position: "top-left" });
+          });
+        }
         return;
       }
 
       Swal.fire({
-        title: "Cadastro realizado!",
-        text: "Agora você pode fazer o envio dos seus documentos para finalizar o cadastro PRAE.",
+        title: "Cadastro atualizado!",
         icon: "success",
         confirmButtonText: "OK",
         confirmButtonColor: "#972E3F",
       }).then(() => {
-        // Recarrega a própria página para entrar em modo edição
-        router.replace("/prae/estudantes/atual?cadastro=concluido");
+        chamarFuncao("editar", "current");
       });
     } catch (error) {
       toast.error("Erro ao salvar registro");
@@ -584,7 +564,7 @@ const cadastro = () => {
       const body = {
         metodo: `${dadosPreenchidos?.dadosBancarios ? "patch" : "post"}`,
         uri:
-          "/prae/" +
+          "/" +
           `${dadosPreenchidos?.dadosBancarios ? estruturaDadosBancarios.uri + "/" + item.id : estruturaDadosBancarios.uri + "/" + dadosPreenchidos.id}`,
         params: {},
         data: dataToSend,
@@ -630,9 +610,9 @@ const cadastro = () => {
     try {
       let uri;
       if (auth.isAluno()) {
-        uri = "/prae/estudantes/current";
+        uri = "/estudantes/current";
       } else {
-        uri = `/prae/${estrutura.uri}/${item}`;
+        uri = `/${estrutura.uri}/${item}`;
       }
 
       const body = {
@@ -652,23 +632,25 @@ const cadastro = () => {
       } else if (response.data?.error) {
         toast.error(response.data.error.message, { position: "top-left" });
       } else {
+        // EstudanteResponse é plano: herda nome, cpf, email, telefone... de UsuarioResponse
+        const d = response.data;
         setDadosPreenchidos({
-          ...response.data,
-          nome: response.data.aluno.nome,
-          nomeSocial: response.data.aluno.nomeSocial,
-          email: response.data.aluno.email,
-          cpf: response.data.aluno.cpf,
-          matricula: response.data.aluno.matricula,
-          curso: response.data.aluno.curso.nome,
-          telefone: response.data.aluno.telefone,
-          rendaPercapta: response.data.rendaPercapta,
-          cep: response.data.endereco.cep,
-          rua: response.data.endereco.rua,
-          cidade: response.data.endereco.cidade,
-          estado: response.data.endereco.estado,
-          numero: response.data.endereco.numero,
-          complemento: response.data.endereco.complemento,
-          bairro: response.data.endereco.bairro,
+          ...d,
+          nome: d.nome,
+          nomeSocial: d.nomeSocial,
+          email: d.email,
+          cpf: d.cpf,
+          matricula: d.matricula,
+          curso: d.curso?.nome ?? "",
+          telefone: d.telefone,
+          rendaPercapta: d.rendaPercapta,
+          cep: d.endereco?.cep ?? "",
+          rua: d.endereco?.rua ?? "",
+          cidade: d.endereco?.cidade ?? "",
+          estado: d.endereco?.estado ?? "",
+          numero: d.endereco?.numero ?? "",
+          complemento: d.endereco?.complemento ?? "",
+          bairro: d.endereco?.bairro ?? "",
           deficiente: response.data.deficiente,
           tipoDeficiencia: response.data.tipoDeficiencia,
           documentos: response.data.documentos || {},
@@ -693,7 +675,8 @@ const cadastro = () => {
       else if (auth.isAluno()) chamarFuncao("editar", "current");
       else chamarFuncao("editar", id);
     } else {
-      currentUser();
+      // Não há mais "completar cadastro": o estudante é criado inteiro em /conta/criar-conta.
+      router.replace(auth.isAluno() ? "/prae/estudantes/atual" : "/prae/estudantes");
     }
   }, [id, auth.isLoading]);
 

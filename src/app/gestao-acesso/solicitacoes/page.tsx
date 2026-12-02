@@ -100,7 +100,7 @@ const PageLista = () => {
     try {
       const respUser = await generica({
         metodo: 'get',
-        uri: '/auth/usuario/current',
+        uri: '/usuario/current',
         params: {},
         data: {},
       });
@@ -124,7 +124,7 @@ const PageLista = () => {
 
       const respRegs = await generica({
         metodo: 'get',
-        uri: `/auth/${estrutura.uri}/${routeToFetch}`,
+        uri: `/${estrutura.uri}/${routeToFetch}`,
         params: queryParams,
         data: {},
       });
@@ -169,7 +169,7 @@ const PageLista = () => {
       try {
         const body = {
           metodo: 'delete',
-          uri: `/auth/${estrutura.uri}/${item.id}`,
+          uri: `/${estrutura.uri}/${item.id}`,
           params: {},
           data: {},
         };

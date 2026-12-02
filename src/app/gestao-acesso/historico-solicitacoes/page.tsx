@@ -85,7 +85,7 @@ const PageHistoricoSolicitacoes = () => {
 
             const respRegs = await generica({
                 metodo: 'get',
-                uri: `/auth/${estrutura.uri}`,
+                uri: `/${estrutura.uri}`,
                 params: queryParams,
                 data: {},
             });
@@ -138,7 +138,7 @@ const PageHistoricoSolicitacoes = () => {
             try {
                 const body = {
                     metodo: 'delete',
-                    uri: `/auth/${estrutura.uri}/${item.id}`,
+                    uri: `/${estrutura.uri}/${item.id}`,
                     params: {},
                     data: {},
                 };

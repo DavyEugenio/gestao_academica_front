@@ -243,7 +243,7 @@ const cadastro = () => {
 
       const body = {
         metodo: `${isEditMode ? "patch" : "post"}`,
-        uri: "/auth/" + `${isEditMode ? estrutura.uri + "/" + item.id : estrutura.uri}`,
+        uri: "/" + `${isEditMode ? estrutura.uri + "/" + item.id : estrutura.uri}`,
         params: {},
         data: dadosEnvio,
       };
@@ -367,7 +367,7 @@ const cadastro = () => {
     try {
       const body = {
         metodo: "get",
-        uri: "/auth/" + estrutura.uri + "/" + item,
+        uri: "/" + estrutura.uri + "/" + item,
         params: {},
         data: item,
       };

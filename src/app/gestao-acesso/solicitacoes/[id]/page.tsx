@@ -298,7 +298,7 @@ const cadastro = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/auth/curso',
+        uri: '/curso',
         params: params != null ? params : { size: 25, page: 0 },
         data: {}
       }
@@ -340,7 +340,7 @@ const cadastro = () => {
       }
       const body = {
         metodo: "post",
-        uri: "/auth/" + estrutura.uri + "/" + item.id + "/rejeitar",
+        uri: "/" + estrutura.uri + "/" + item.id + "/rejeitar",
         params: {},
         data: formData,
       };
@@ -410,7 +410,7 @@ const cadastro = () => {
     try {
       const body = {
         metodo: "post",
-        uri: `/auth/${estrutura.uri}/${item.id}/aprovar`,
+        uri: `/${estrutura.uri}/${item.id}/aprovar`,
         params: {},
         data: { parecer: item.parecer ? item.parecer.trim() : '' },
       };
@@ -618,7 +618,7 @@ const cadastro = () => {
 
       const response = await genericaMultiForm({
         metodo: 'post',
-        uri: `/auth/solicitacao/${item.tipoUsuario.toLowerCase()}`,
+        uri: `/solicitacao/${item.tipoUsuario.toLowerCase()}`,
         params: {},
         data: formData,
       });
@@ -790,7 +790,7 @@ const cadastro = () => {
       // 1) Carrega a solicitação principal
       const responseSolicitacao = await generica({
         metodo: "get",
-        uri: `/auth/${estrutura.uri}/${item}`,
+        uri: `/${estrutura.uri}/${item}`,
         params: {},
         data: {},
       });
@@ -799,7 +799,7 @@ const cadastro = () => {
       // 2) Carrega o usuário atual para verificar se é o solicitante
       const responseUsuario = await generica({
         metodo: "get",
-        uri: "/auth/usuario/current",
+        uri: "/usuario/current",
         params: {},
         data: {},
       });
@@ -849,7 +849,7 @@ const cadastro = () => {
       // 4) Busca e converte documentos (se houver)
       const responseDocumentos = await generica({
         metodo: "get",
-        uri: `/auth/${estrutura.uri}/${item}/documentos`,
+        uri: `/${estrutura.uri}/${item}/documentos`,
         params: {},
         data: {},
       });
@@ -903,7 +903,7 @@ const cadastro = () => {
     try {
       const response = await generica({
         metodo: 'get',
-        uri: '/auth/usuario/current',
+        uri: '/usuario/current',
         data: {}
       });
 

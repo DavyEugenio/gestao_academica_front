@@ -115,7 +115,7 @@ const VisualizarMeta = () => {
     try {
       const body = {
         metodo: "get",
-        uri: "/auth/usuario/current",
+        uri: "/usuario/current",
         params: {},
       };
 

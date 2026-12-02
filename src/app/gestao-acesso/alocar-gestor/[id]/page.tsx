@@ -147,7 +147,7 @@ const cadastro = () => {
 
             const body = {
                 metodo: "post",
-                uri: "/auth/unidade-administrativa/" + id + "/gestores", // Endpoint correto
+                uri: "/unidade-administrativa/" + id + "/gestores", // Endpoint correto
                 params: {},
                 data: payload,
             };
@@ -193,11 +193,11 @@ const cadastro = () => {
         try {
             const body = {
                 metodo: "get",
-                uri: "/auth/" + estrutura.uri + "/" + item,
+                uri: "/" + estrutura.uri + "/" + item,
                 params: {},
                 data: {},
             };
-            console.log("URI que será chamada para edição:", `/auth/${estrutura.uri}/${item}`);
+            console.log("URI que será chamada para edição:", `/${estrutura.uri}/${item}`);
             const response = await generica(body);
 
             if (!response) {
@@ -225,7 +225,7 @@ const cadastro = () => {
                 try {
                     const gestoresResponse = await generica({
                         metodo: 'get',
-                        uri: `/auth/unidade-administrativa/${data.unidadePaiId}/gestores`,
+                        uri: `/unidade-administrativa/${data.unidadePaiId}/gestores`,
                         params: { size: 25, page: 0 },
                         data: {}
                     });
@@ -254,7 +254,7 @@ const cadastro = () => {
         try {
             const response = await generica({
                 metodo: 'get',
-                uri: '/auth/gestor', // Endpoint que lista todos os usuários
+                uri: '/gestor', // Endpoint que lista todos os usuários
                 params: {
                     size: 20, // Pega todos de uma vez (ajuste conforme necessário)
                     page: 0,
@@ -281,7 +281,7 @@ const cadastro = () => {
             const response = await generica(
                 {
                     metodo: 'get',
-                    uri: '/auth/usuario/current',
+                    uri: '/usuario/current',
                     data: {}
                 }
             );

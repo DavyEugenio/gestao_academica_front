@@ -5,6 +5,7 @@ import * as TokenService from '@/app/authentication/auth.token';
 import { AuthService } from '@/app/authentication/auth.service';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://lmtsteste23.ufape.edu.br';
+export const API_BASE_URL = BASE_URL;
 const PUBLIC_ROUTES = [
   '/login',
   '/conta/criar-conta',
@@ -79,11 +80,16 @@ async function handleApiError(error: any) {
       case 500:
         message = 'Erro interno do servidor.';
         break;
-      default:
-        message = error.response.data?.message || message;
+      default: {
+        const body = error.response.data;
+        const primeiroErroCampo = body?.errors ? Object.values(body.errors)[0] : undefined;
+        message = body?.message || body?.mensagem || (primeiroErroCampo as string) || message;
+      }
     }
     toast.error(message, { position: 'top-left' });
-    return { status, data: { message } };
+    // Preserva o corpo original (ex.: { errors: { campo: mensagem } } de validação)
+    const original = error.response.data && typeof error.response.data === 'object' ? error.response.data : {};
+    return { status, data: { ...original, message } };
   } else if (error.code === 'ERR_NETWORK') {
     message = 'Falha na conexão com o servidor.';
     toast.error(message, { position: 'top-left' });
@@ -177,7 +183,7 @@ export async function genericaApiAuth({
   try {
     const response = await axios({
       method: metodo,
-      url: `${BASE_URL}/auth${uri}`,
+      url: `${BASE_URL}${uri}`,
       params,
       data,
       headers: { 'Content-Type': contentType },

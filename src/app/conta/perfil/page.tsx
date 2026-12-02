@@ -50,7 +50,7 @@ const PagePerfil = () => {
 
       const baseResponse = await generica({
         metodo: "get",
-        uri: "/auth/usuario/current",
+        uri: "/usuario/current",
         data: {}
       });
 
@@ -253,18 +253,17 @@ const PagePerfil = () => {
 
   const pesquisarUsuario = async (base: any) => {
     let merged = base;
-    let tipo = "";
-    let userId = base.id;
-    if (auth.isProfessor()) tipo = "professor";
-    else if (auth.isTecnico()) tipo = "tecnico";
-    else if (auth.isGestor()) tipo = "gestor";
-    else if (auth.isAluno()) { tipo = "aluno"; userId = "current"; };
+    // Perfil específico de acordo com o papel real no backend
+    let uri: string | null = null;
+    if (auth.isEstudante()) uri = "/estudantes/current";
+    else if (auth.isProfissional()) uri = "/profissional/current";
+    else if (auth.isGestor()) uri = `/gestor/${base.id}`;
+    if (!uri) return merged; // administrador não tem perfil específico
     const response = await generica({
       metodo: "get",
-      uri: `/auth/${tipo}/${userId}`,
+      uri,
       data: {}
     });
-    console.log("aqui", tipo, userId);
     if (response?.data && !response.data.errors) {
       merged = {
         ...base,
@@ -300,7 +299,7 @@ const PagePerfil = () => {
 
       const response = await generica({
         metodo: "patch",
-        uri: `/auth/usuario`,
+        uri: `/usuario`,
         data: payload,
       });
 

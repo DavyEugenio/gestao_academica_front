@@ -71,7 +71,7 @@ export default function PraeHome() {
     try {
       const body = {
         metodo: "get",
-        uri: "/prae/estudantes/current",
+        uri: "/estudantes/current",
         params: {},
       };
       const response = await generica(body);

@@ -209,7 +209,7 @@ const cadastro = () => {
 
       const body = {
         metodo: `${isEditMode ? "patch" : "post"}`,
-        uri: "/auth/" + (isEditMode ? `${estrutura.uri}/${id}` : estrutura.uri),
+        uri: "/" + (isEditMode ? `${estrutura.uri}/${id}` : estrutura.uri),
         params: {},
         data: dadosParaEnviar,
       };
@@ -260,7 +260,7 @@ const cadastro = () => {
     try {
       const body = {
         metodo: "get",
-        uri: "/auth/" + estrutura.uri + "/" + item,
+        uri: "/" + estrutura.uri + "/" + item,
         params: {},
         data: item,
       };
@@ -289,7 +289,7 @@ const cadastro = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/auth/' + estrutura.uri + "",
+        uri: '/' + estrutura.uri + "",
         params: params != null ? params : { size: 25, page: 0 },
         data: {}
       }
@@ -314,7 +314,7 @@ const cadastro = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/auth/tipo-unidade-administrativa',
+        uri: '/tipo-unidade-administrativa',
         params: params != null ? params : { size: 25, page: 0 },
         data: {}
       };
@@ -344,8 +344,8 @@ const cadastro = () => {
   ) => {
     try {
       const endpoint = activeRole === "administrador"
-        ? `/auth/unidade-administrativa/${unidadeId}/gestores`
-        : `/auth/unidade-administrativa/${unidadeId}/funcionarios`;
+        ? `/unidade-administrativa/${unidadeId}/gestores`
+        : `/unidade-administrativa/${unidadeId}/funcionarios`;
 
       // Combine pagination and dynamic filters
       const paramsObj = { size, page, ...filtrosObj };
@@ -435,7 +435,7 @@ const cadastro = () => {
         return;
       }
 
-      const endpoint = `/auth/unidade-administrativa/${unidadeId}/gestores`;
+      const endpoint = `/unidade-administrativa/${unidadeId}/gestores`;
 
       const response = await generica({
         metodo: "delete",

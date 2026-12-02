@@ -6,7 +6,7 @@ const BASE =
 export class AuthService {
   static async login(email: string, password: string): Promise<void> {
     const params = new URLSearchParams({ email, senha: password });
-    const res = await fetch(`${BASE}/auth/login`, {
+    const res = await fetch(`${BASE}/login`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -27,17 +27,36 @@ export class AuthService {
 
   static async loadSession(): Promise<{ roles: string[]; email?: string }> {
     const [rolesRes, userRes] = await Promise.all([
-      fetch(`${BASE}/auth/roles`, { credentials: 'include' }),
-      fetch(`${BASE}/auth/usuario/current`, { credentials: 'include' }),
+      fetch(`${BASE}/roles`, { credentials: 'include' }),
+      fetch(`${BASE}/usuario/current`, { credentials: 'include' }),
     ]);
     if (!rolesRes.ok) throw new Error('Não conseguiu obter roles');
-    const roles = (await rolesRes.json()) as string[];
+    const roles = AuthService.withLegacyRoles((await rolesRes.json()) as string[]);
     const { email } = userRes.ok ? await userRes.json() : { email: undefined };
     return { roles, email };
   }
 
+  /**
+   * O backend (Keycloak do sgu-prae) só tem os papéis estudante, profissional,
+   * gestor e administrador. O front ainda usa os papéis do antigo serviço de
+   * acesso (aluno, tecnico, prae_access) em menus e permissões, então eles são
+   * derivados aqui:
+   * - estudante    → aluno
+   * - profissional → tecnico (menus de atendimento eram de tecnico/professor)
+   * - qualquer papel PRAE → prae_access (no backend não existe usuário sem cadastro PRAE)
+   */
+  static withLegacyRoles(roles: string[]): string[] {
+    const set = new Set((roles ?? []).map((r) => r.toLowerCase()));
+    if (set.has('estudante')) set.add('aluno');
+    if (set.has('profissional')) set.add('tecnico');
+    if (['estudante', 'profissional', 'gestor', 'administrador'].some((r) => set.has(r))) {
+      set.add('prae_access');
+    }
+    return Array.from(set);
+  }
+
   static async refreshToken(): Promise<boolean> {
-    const res = await fetch(`${BASE}/auth/refresh`, {
+    const res = await fetch(`${BASE}/refresh`, {
       method: 'POST',
       credentials: 'include',
     });
@@ -48,7 +67,7 @@ export class AuthService {
   }
 
   static async logout(): Promise<void> {
-    await fetch(`${BASE}/auth/logout`, {
+    await fetch(`${BASE}/logout`, {
       method: 'POST',
       credentials: 'include',
     });
@@ -57,7 +76,7 @@ export class AuthService {
 
   static async resetPassword(email: string): Promise<any> {
     const params = new URLSearchParams({ email });
-    const res = await fetch(`${BASE}/auth/reset-password`, {
+    const res = await fetch(`${BASE}/reset-password`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params.toString(),

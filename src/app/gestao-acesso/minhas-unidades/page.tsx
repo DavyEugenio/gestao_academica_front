@@ -69,7 +69,7 @@ const PageLista = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/auth/unidade-administrativa/' + estrutura.uri,
+        uri: '/unidade-administrativa/' + estrutura.uri,
         //+ '/page',
         params: params ?? { size: 10, page: 0 },
         data: {}
@@ -127,7 +127,7 @@ const PageLista = () => {
       try {
         const body = {
           metodo: 'delete',
-          uri: '/auth/' + estrutura.uri + '/' + item + "funcionarios" + '/' + id,
+          uri: '/' + estrutura.uri + '/' + item + "funcionarios" + '/' + id,
           params: {},
         };
 
@@ -160,7 +160,7 @@ const PageLista = () => {
       const response = await generica(
         {
           metodo: 'get',
-          uri: '/auth/usuario/current',
+          uri: '/usuario/current',
           data: {}
         }
       );

@@ -10,7 +10,6 @@ export type TipoEditalPayload = {
   nome: string;
   descricao?: string;
   moduloOrigem: string;
-  modeloId: number;
 };
 
 
@@ -232,8 +231,6 @@ export class EditalService {
         descricao:formData.descricao,
 
         moduloOrigem:formData.moduloOrigem,
-
-        modeloId:formData.modeloId,
 
       });
 

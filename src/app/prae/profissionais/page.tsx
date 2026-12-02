@@ -27,10 +27,12 @@ const estrutura: any = {
       cabecalho: true,//cabecalho da tabela (booleano)
       rodape: true,//rodape da tabela (booleano)
     },
-    botoes: [],
+    botoes: [
+      { nome: 'Adicionar', chave: 'adicionar', bloqueado: false },
+    ],
     colunas: [ //colunas da tabela
-      { nome: "Nome", chave: "tecnico.nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
-      { nome: "Siape", chave: "tecnico.siape", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
+      { nome: "Nome", chave: "nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
+      { nome: "Siape", chave: "siape", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
       { nome: "Especialidade", chave: "especialidade", tipo: "texto", selectOptions: null, sort: false, pesquisar: true },
       { nome: "ações", chave: "acoes", tipo: "button", selectOptions: null, sort: false, pesquisar: false },
     ],
@@ -51,6 +53,9 @@ const PageLista = () => {
       case 'pesquisar':
         pesquisarRegistro(valor);
         break;
+      case 'adicionar':
+        router.push('/prae/profissionais/criar');
+        break;
       case 'visualizar':
         visualizarRegistro(valor);
         break;
@@ -66,7 +71,7 @@ const PageLista = () => {
     try {
       let body = {
         metodo: 'get',
-        uri: '/prae/' + estrutura.uri,
+        uri: '/' + estrutura.uri,
         //+ '/page',
         params: params != null ? params : { size: 10, page: 0 },
         data: {}
@@ -95,7 +100,7 @@ const PageLista = () => {
   // Função que deleta um registro
   const deletarRegistro = async (item: any) => {
     const confirmacao = await Swal.fire({
-      title: `Você deseja deletar o profissional ${item.tecnico.nome}?`,
+      title: `Você deseja deletar o profissional ${item.nome}?`,
       text: "Essa ação não poderá ser desfeita",
       icon: "warning",
       showCancelButton: true,
@@ -120,7 +125,7 @@ const PageLista = () => {
       try {
         const body = {
           metodo: 'delete',
-          uri: '/auth/' + estrutura.uri + '/' + item.id,
+          uri: '/' + estrutura.uri + '/' + item.id,
           params: {},
           data: {}
         };
