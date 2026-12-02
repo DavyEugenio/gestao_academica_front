@@ -100,8 +100,8 @@ const cadastro = () => {
     try {
       const response = await generica({
         metodo: "get",
-        uri: "/cronograma",
-        params: {},
+        uri: "/cronograma/profissional",
+        params: { size: 1000, page: 0 },
       });
 
       const cronogramas = response?.data?.data || response?.data?.content || [];
@@ -228,6 +228,9 @@ const cadastro = () => {
     router.push("/prae/agendamentos/cronograma");
   };
 
+  const respostaOk = (response: any) =>
+    !!response && response.status >= 200 && response.status < 300;
+
   const salvarRegistro = async () => {
     if (!dadosPreenchidos.tipoAtendimentoId) {
       toast.error("Selecione um tipo de atendimento");
@@ -269,11 +272,12 @@ const cadastro = () => {
           );
 
           if (cronogramaParaRemover) {
-            await generica({
+            const response = await generica({
               metodo: "delete",
               uri: `/${estrutura.uri}/${cronogramaParaRemover.id}`,
               params: {},
             });
+            if (!respostaOk(response)) throw new Error("Falha ao remover a data " + data);
           }
         }
 
@@ -284,12 +288,13 @@ const cadastro = () => {
             tipoAtendimentoId: Number(dadosPreenchidos.tipoAtendimentoId),
           };
 
-          await generica({
+          const response = await generica({
             metodo: "post",
             uri: `/${estrutura.uri}`,
             params: {},
             data: payload,
           });
+          if (!respostaOk(response)) throw new Error("Falha ao adicionar as novas datas");
         }
       } else {
         
@@ -298,12 +303,13 @@ const cadastro = () => {
           tipoAtendimentoId: Number(dadosPreenchidos.tipoAtendimentoId),
         };
 
-        await generica({
+        const response = await generica({
           metodo: "post",
           uri: `/${estrutura.uri}`,
           params: {},
           data: payloadData,
         });
+        if (!respostaOk(response)) throw new Error("Falha ao criar o cronograma");
       }
 
       
@@ -317,7 +323,8 @@ const cadastro = () => {
       });
     } catch (error: any) {
       console.error("Erro ao salvar registro:", error);
-      toast.error("Erro ao salvar o registro.");
+      toast.error("Erro ao salvar o cronograma. Verifique os dados e tente novamente.");
+      if (isEditMode) fetchCronogramasExistentes();
     }
   };
 

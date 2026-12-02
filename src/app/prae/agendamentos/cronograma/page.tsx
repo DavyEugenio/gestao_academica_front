@@ -125,7 +125,7 @@ const PageLista = () => {
     try {
       let body = {
         metodo: "get",
-        uri: "/" + estrutura.uri,
+        uri: isProfissional ? "/cronograma/profissional" : "/" + estrutura.uri,
         params: {
           ...(params != null ? params : { size: 10, page: 0 }),
           ...(!isProfissional ? { "profissional.id": profissional.id } : {}),
