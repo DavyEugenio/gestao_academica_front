@@ -1,5 +1,6 @@
 "use client";
 
+import { rotaInicial } from "@/utils/permissoesRotas";
 import { useAuth } from "@/components/AuthProvider/AuthProvider";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, FormEvent } from "react";
@@ -23,8 +24,7 @@ export default function Login() {
 
   useEffect(() => {
     if (isAuthenticated) {
-      const isAdmin = session?.roles?.includes("administrador") ?? false;
-      router.push(isAdmin ? "/home" : "/prae");
+      router.push(rotaInicial(session?.roles));
     }
     const emails = JSON.parse(localStorage.getItem("sgu_saved_emails") || "[]");
     setSavedEmails(emails);

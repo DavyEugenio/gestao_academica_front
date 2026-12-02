@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 import { generica } from '@/utils/api';
 import Swal from 'sweetalert2';
 import { useAuthService } from "@/app/authentication/auth.hook";
+import { rotaInicial } from "@/utils/permissoesRotas";
 
 const PagePerfil = () => {
   const { id } = useParams();
@@ -20,8 +21,7 @@ const PagePerfil = () => {
   const [carregando, setCarregando] = useState(false);
   const auth = useAuthService();
 
-  // Início do usuário, igual ao redirecionamento do login: administrador → /home, demais → /prae
-  const rotaInicio = auth.isAdmin() ? "/home" : "/prae";
+  const rotaInicio = rotaInicial(auth.roles);
 
   // Volta para a página de onde o perfil foi aberto; sem histórico (link direto), vai para o início
   const voltar = () => {
