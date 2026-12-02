@@ -1,11 +1,17 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState, useEffect, ReactNode } from "react";
+import { ReactNode } from "react";
 import Interno from "@/components/Layout/Interno/Interno";
 import Externo from "@/components/Layout/Externo/Externo";
 import { InternalLayoutConfig } from "@/types/InternalLayoutConf";
 import { RoleProvider } from "@/context/roleContext";
+import { useAuth } from "@/components/AuthProvider/AuthProvider";
+
+// Sempre no layout externo (sem cabeçalho/menu do sistema)
+const ROTAS_EXTERNAS = ["/login", "/conta/criar-conta", "/conta/recuperar-senha"];
+// Públicas: visitante vê o layout externo; usuário logado vê o layout interno
+const ROTAS_PUBLICAS_COM_LAYOUT_INTERNO = ["/relatorio-financeiro"];
 
 interface ClientWrapperProps {
   children: ReactNode;
@@ -16,16 +22,16 @@ interface ClientWrapperProps {
 
 export default function ClientWrapper({ children, layoutConfig, activeRole = "", userRoles = [] }: ClientWrapperProps) {
   const pathname = usePathname();
-  const [isLogin, setIsLogin] = useState(false);
+  const { isAuthenticated, isLoading } = useAuth();
 
-  useEffect(() => {
-    setIsLogin(
-      pathname === "/login" ||
-      pathname === "/conta/criar-conta" ||
-      pathname === "/conta/recuperar-senha" ||
-      pathname === "/relatorio-financeiro"
-    );
-  }, [pathname]);
+  const isPublicaComLayoutInterno = ROTAS_PUBLICAS_COM_LAYOUT_INTERNO.includes(pathname);
+  // Calculado na renderização (e não em efeito) para não exibir um layout e logo trocar pelo outro
+  const isLogin =
+    ROTAS_EXTERNAS.includes(pathname) ||
+    (isPublicaComLayoutInterno && !isAuthenticated);
+
+  // Aguarda a sessão para saber qual layout usar no relatório público
+  if (isPublicaComLayoutInterno && isLoading) return null;
 
   // Se for a página de login, exibe apenas o children.
   // Caso contrário, exibe o layout Interno com o RoleProvider.
