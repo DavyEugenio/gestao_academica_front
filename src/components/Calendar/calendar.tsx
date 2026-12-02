@@ -9,6 +9,7 @@ interface DaySlot {
   id: number;
   horario: string;
   userScheduled: boolean;
+  ocupado?: boolean;
   agendamentoId?: number | null;
 }
 
@@ -144,6 +145,12 @@ const Calendar: React.FC<CalendarProps> = ({
     );
   };
 
+  useEffect(() => {
+    if (!isModalOpen || !selectedDayString) return;
+    const cronogramaDay = cronogramas.find((c) => c.data === selectedDayString);
+    setSelectedDaySlots(cronogramaDay ? cronogramaDay.slots : []);
+  }, [cronogramas]);
+
   const handleCancelarSlot = (horario: string) => {
     onCancelar(selectedDayString, horario);
   };
@@ -214,7 +221,7 @@ const Calendar: React.FC<CalendarProps> = ({
           let vagasDisponiveis = 0;
           if (cronogramaDay) {
             vagasDisponiveis = cronogramaDay.slots.filter(
-              (s) => !s.userScheduled,
+              (s) => !s.userScheduled && !s.ocupado,
             ).length;
           }
           const isCurrentDay = isToday(day);
@@ -247,7 +254,7 @@ const Calendar: React.FC<CalendarProps> = ({
               {cronogramaDay && cronogramaDay.slots.length > 0 ? (
                 (() => {
                   const vagasDisponiveis = cronogramaDay.slots.filter(
-                    (s) => !s.userScheduled,
+                    (s) => !s.userScheduled && !s.ocupado,
                   ).length;
                   const vagasAgendadas = cronogramaDay.slots.filter(
                     (s) => s.userScheduled,
@@ -416,8 +423,9 @@ const Calendar: React.FC<CalendarProps> = ({
                     </button>
                   </div>
                 ) : (
-                  // Só mostra o botão Agendar se NÃO for passado e NÃO estiver agendado
+                  // Só mostra o botão Agendar se NÃO for passado e a vaga estiver livre
                   !slot.userScheduled &&
+                  !slot.ocupado &&
                   !isSlotPast && (
                     <button
                       onClick={() => handleAgendarSlot(slot.horario)}
@@ -427,14 +435,27 @@ const Calendar: React.FC<CalendarProps> = ({
                     </button>
                   )
                 )}
-                {/* Se for passado e não agendado, mostra como indisponível */}
+                {/* Vaga passada ou ocupada por outro estudante */}
                 {userRole !== "tecnico" &&
                   !slot.userScheduled &&
-                  isSlotPast && (
+                  (isSlotPast || slot.ocupado) && (
                     <span className="text-gray-300 line-through text-sm">
                       Indisponível
                     </span>
                   )}
+                {userRole !== "tecnico" && slot.userScheduled && (
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-green-700">Agendado</span>
+                    {!isSlotPast && (
+                      <button
+                        onClick={() => handleCancelarSlot(slot.horario)}
+                        className="bg-danger-500 hover:bg-danger-700 text-white px-2 py-1 text-sm rounded"
+                      >
+                        Cancelar
+                      </button>
+                    )}
+                  </div>
+                )}
               </div>
             );
           })}

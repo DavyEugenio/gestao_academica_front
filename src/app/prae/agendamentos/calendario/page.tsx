@@ -20,6 +20,7 @@ interface DaySlot {
   id: number;
   horario: string;
   userScheduled: boolean;
+  ocupado?: boolean;
   agendamentoId?: number | null;
 }
 
@@ -31,18 +32,17 @@ interface MonthCronograma {
   modalidade: "PRESENCIAL" | "REMOTO";
 }
 
-const transformCronogramas = (data: any[]): MonthCronograma[] => {
+const transformCronogramas = (data: any[], meusAgendamentos: any[]): MonthCronograma[] => {
   return data.map((item) => ({
     data: item.data ? item.data.split("-").reverse().join("/") : "",
     modalidade: item.modalidade || "PRESENCIAL",
     slots: (item.vagas || []).map((vaga: any) => {
-      const agendamento = (item.agendamentos || []).find(
-        (a: any) => a.vaga.id === vaga.id,
-      );
+      const agendamento = meusAgendamentos.find((a: any) => a.vaga?.id === vaga.id);
       return {
         id: vaga.id,
         horario: vaga.horaInicio,
-        userScheduled: !vaga.disponivel,
+        userScheduled: !!agendamento,
+        ocupado: !vaga.disponivel && !agendamento,
         agendamentoId: agendamento ? agendamento.id : null,
       };
     }),
@@ -102,17 +102,30 @@ const PageLista = () => {
     }
   };
 
+  const carregarMeusAgendamentos = async (): Promise<any[]> => {
+    const response = await generica({
+      metodo: "get",
+      uri: "/agendamento/estudante",
+      params: { size: 1000, page: 0 },
+      data: {},
+    });
+    return response?.data?.content ?? [];
+  };
+
   const carregarCronogramas = async (tipoId: number) => {
     try {
       const body = {
         metodo: "get",
         uri: `/cronograma`,
-        params: { tipoAtendimentoId: tipoId },
+        params: { "tipoAtendimento.id": tipoId, size: 1000, page: 0 },
         data: {},
       };
-      const response = await generica(body);
+      const [response, meusAgendamentos] = await Promise.all([
+        generica(body),
+        carregarMeusAgendamentos(),
+      ]);
       if (response?.data?.content) {
-        const transformado = transformCronogramas(response.data.content);
+        const transformado = transformCronogramas(response.data.content, meusAgendamentos);
         setCronogramas(transformado);
       } else {
         setCronogramas([]);
@@ -146,7 +159,7 @@ const PageLista = () => {
             filtroVagas === "todas"
               ? c.slots
               : filtroVagas === "disponiveis"
-                ? c.slots.filter((s) => !s.userScheduled)
+                ? c.slots.filter((s) => !s.userScheduled && !s.ocupado)
                 : c.slots.filter((s) => s.userScheduled),
         }))
       : [];
@@ -207,25 +220,38 @@ const PageLista = () => {
   const handleCancelar = async (data: string, horario: string) => {
     const cronograma = cronogramas.find((c) => c.data === data);
     const slot = cronograma?.slots.find((s) => s.horario === horario);
-    if (!slot) return toast.error("Vaga não encontrada!");
+    if (!slot?.agendamentoId) return toast.error("Agendamento não encontrado!");
 
-    try {
-      const body = {
-        metodo: "post",
-        uri: `/agendamento/${slot.id}/cancelar`,
-        params: {},
-        data: {},
-      };
-      const response = await generica(body);
-      if (!response?.data?.errors && !response?.data?.error) {
-        toast.success("Agendamento cancelado com sucesso!");
-        carregarCronogramas(Number(tipoFiltro));
-      } else {
-        toast.error(response?.data?.error?.message || "Erro ao cancelar.");
-      }
-    } catch (err) {
-      toast.error("Erro ao cancelar.");
+    const confirmacao = await Swal.fire({
+      title: "Cancelar agendamento",
+      html: `Você deseja cancelar o atendimento de <b>${cronograma?.tipoAtendimentoNome ?? ""}</b> do dia <b>${data}</b>, às <b>${horario}</b>?`,
+      icon: "warning",
+      iconColor: "#972E3F",
+      input: "textarea",
+      inputLabel: "Motivo do cancelamento",
+      inputPlaceholder: "Informe o motivo...",
+      inputAttributes: { maxlength: "255" },
+      inputValidator: (value: string) =>
+        !value?.trim() ? "Informe o motivo do cancelamento" : undefined,
+      showCancelButton: true,
+      confirmButtonText: "Confirmar cancelamento",
+      confirmButtonColor: "#972E3F",
+      cancelButtonText: "Voltar",
+      cancelButtonColor: "#393C47",
+      reverseButtons: true,
+    });
+    if (!confirmacao.isConfirmed) return;
+
+    const response = await generica({
+      metodo: "post",
+      uri: `/agendamento/${slot.agendamentoId}/cancelar`,
+      params: {},
+      data: { motivo: confirmacao.value.trim() },
+    });
+    if (response && response.status >= 200 && response.status < 300) {
+      toast.success("Agendamento cancelado com sucesso!");
     }
+    carregarCronogramas(Number(tipoFiltro));
   };
 
   return (
