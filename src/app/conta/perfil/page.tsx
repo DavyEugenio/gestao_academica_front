@@ -20,6 +20,15 @@ const PagePerfil = () => {
   const [carregando, setCarregando] = useState(false);
   const auth = useAuthService();
 
+  // Início do usuário, igual ao redirecionamento do login: administrador → /home, demais → /prae
+  const rotaInicio = auth.isAdmin() ? "/home" : "/prae";
+
+  // Volta para a página de onde o perfil foi aberto; sem histórico (link direto), vai para o início
+  const voltar = () => {
+    if (window.history.length > 1) router.back();
+    else router.push(rotaInicio);
+  };
+
   const getOptions = (lista: any[], selecionado: any) => {
     if (!Array.isArray(lista) || lista.length === 0) return [];
     const options = lista.map((item) => ({
@@ -127,7 +136,7 @@ const PagePerfil = () => {
     cabecalho: {
       titulo: "Perfil",
       migalha: [
-        { nome: 'Home', link: '/home' },
+        { nome: 'Home', link: rotaInicio },
         { nome: 'Perfil', link: '/conta/perfil' },
       ]
     },
@@ -237,7 +246,7 @@ const PagePerfil = () => {
         await salvarRegistro(valor);
         break;
       case "voltar":
-        router.push("/home");
+        voltar();
         break;
       case "editar":
         setEditando(true);
