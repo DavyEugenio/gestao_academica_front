@@ -12,6 +12,8 @@ import {
   Add,
   Speed,
   Info,
+  ManageAccounts,
+  PersonAdd,
 } from "@mui/icons-material";
 import Cabecalho from "@/components/Layout/Interno/Cabecalho";
 import ModuloCard from "@/components/Layout/Interno/ModuloCard";
@@ -80,6 +82,17 @@ export default function GestaoAcessoHome() {
       roles: ["gestor"],
     },
     {
+      id: "gestores",
+      titulo: "Gestores",
+      descricao: "Gerencie os gestores da PRAE",
+      icone: <ManageAccounts className="w-8 h-8" />,
+      rota: "/gestao-acesso/gestores",
+      cor: "bg-rose-500",
+      corHover: "hover:bg-rose-600",
+      disponivel: true,
+      roles: ["administrador"],
+    },
+    {
       id: "cursos",
       titulo: "Cursos",
       descricao: "Gerencie os cursos do sistema",
@@ -145,6 +158,17 @@ export default function GestaoAcessoHome() {
       rota: "/gestao-acesso/usuarios/criar",
       cor: "bg-emerald-500",
       corHover: "hover:bg-emerald-600",
+      disponivel: true,
+      roles: ["administrador"],
+    },
+    {
+      id: "novo-gestor",
+      titulo: "Novo Gestor",
+      descricao: "Cadastrar um novo gestor da PRAE",
+      icone: <PersonAdd className="w-8 h-8" />,
+      rota: "/gestao-acesso/gestores/criar",
+      cor: "bg-rose-600",
+      corHover: "hover:bg-rose-700",
       disponivel: true,
       roles: ["administrador"],
     },
