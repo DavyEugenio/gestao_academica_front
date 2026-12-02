@@ -46,6 +46,12 @@ const PageLista = () => {
         : [],
       colunas: [
         //colunas da tabela
+        ...(isProfissional
+          ? [
+              { nome: "Estudante", chave: "estudante.nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+              { nome: "Curso", chave: "estudante.curso.nome", tipo: "texto", selectOptions: null, sort: false, pesquisar: false },
+            ]
+          : []),
         {
           nome: "Tipo de Atendimento",
           chave: "tipoAtendimento",
